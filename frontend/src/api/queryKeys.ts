@@ -43,6 +43,12 @@ export const keys = {
     groups: () => ['clients', 'groups'] as const,
     usageHistory: (email: string) => ['clients', 'usageHistory', email] as const,
   },
+  management: {
+    current: () => ['management', 'current'] as const,
+    admins: () => ['management', 'admins'] as const,
+    resellers: () => ['management', 'resellers'] as const,
+    protocols: () => ['management', 'protocols'] as const,
+  },
   xray: {
     root: () => ['xray'] as const,
     config: () => ['xray', 'config'] as const,

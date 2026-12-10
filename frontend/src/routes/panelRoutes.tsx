@@ -10,6 +10,7 @@ import {
   ImportOutlined,
   SettingOutlined,
   SwapOutlined,
+  SafetyOutlined,
   TagsOutlined,
   TeamOutlined,
   ToolOutlined,
@@ -25,12 +26,14 @@ const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
 const SponsorsPage = lazy(() => import('@/pages/sponsors/SponsorsPage'));
+const ManagementPage = lazy(() => import('@/pages/management/ManagementPage'));
 
 export interface PanelRoute {
   path: string;
   titleKey: string;
   icon: ComponentType;
   component: ComponentType;
+  superAdminOnly?: boolean;
 }
 
 // The router, the sidebar, the page titles and the command palette all read this list, so a
@@ -42,6 +45,13 @@ export const PANEL_ROUTES: PanelRoute[] = [
   { path: '/groups', titleKey: 'menu.groups', icon: TagsOutlined, component: GroupsPage },
   { path: '/nodes', titleKey: 'menu.nodes', icon: ClusterOutlined, component: NodesPage },
   { path: '/hosts', titleKey: 'menu.hosts', icon: GlobalOutlined, component: HostsPage },
+  {
+    path: '/management',
+    titleKey: 'menu.management',
+    icon: SafetyOutlined,
+    component: ManagementPage,
+    superAdminOnly: true,
+  },
   { path: '/outbound', titleKey: 'menu.outbounds', icon: ExportOutlined, component: XrayPage },
   { path: '/routing', titleKey: 'menu.routing', icon: SwapOutlined, component: XrayPage },
   { path: '/settings', titleKey: 'menu.settings', icon: SettingOutlined, component: SettingsPage },
