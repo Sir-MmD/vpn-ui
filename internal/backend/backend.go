@@ -174,7 +174,7 @@ func extract(names []string) ([]string, error) {
 		}
 	}
 	dir := BinDir()
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
 	entries, err := bundleFS.ReadDir(archDir())

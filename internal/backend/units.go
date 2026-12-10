@@ -1,6 +1,7 @@
 package backend
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -156,7 +157,7 @@ func WriteUnits(binDir string) ([]string, error) {
 	}
 
 	if len(written) > 0 {
-		_ = exec.Command("systemctl", "daemon-reload").Run()
+		_ = exec.CommandContext(context.Background(), "systemctl", "daemon-reload").Run()
 	}
 	return written, nil
 }

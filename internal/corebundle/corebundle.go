@@ -1,6 +1,6 @@
 // Package corebundle bakes the project's pinned Xray core binary and the base
-// geo data files (geoip.dat / geosite.dat) into the panel executable via
-// go:embed and extracts them at runtime.
+// geo data files (geoip.dat / geosite.dat) into the panel executable through an
+// embedded filesystem and extracts them at runtime.
 //
 // The panel ships a SPECIFIC patched Xray-core fork (Sir-MmD/Xray-core, which
 // fixes the Shadowsocks per-user `method` fallback). To guarantee that exact

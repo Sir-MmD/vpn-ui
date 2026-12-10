@@ -15,8 +15,7 @@ import (
 // AdminController exposes multi-admin management. Listing and mutating admins
 // is super-admin-only; every logged-in admin may read its own profile.
 type AdminController struct {
-	adminService    panel.AdminService
-	resellerService panel.ResellerService
+	adminService panel.AdminService
 }
 
 func NewAdminController(g *gin.RouterGroup) *AdminController {
