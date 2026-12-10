@@ -4,7 +4,15 @@ The v3 port keeps the 3x-ui v3 schema and adds vpn-ui's multi-admin, reseller
 and account columns. A one-shot migration tool moves a vpn-ui 1.9.x SQLite
 database into the new schema.
 
-## Build
+The migration is available both as a standalone command and from the panel
+binary:
+
+```bash
+./vpn-ui migrate-vpnui -old /etc/x-ui/x-ui.db -new /var/lib/vpn-ui/x-ui.db -dry-run
+./vpn-ui migrate-vpnui -old /etc/x-ui/x-ui.db -new /var/lib/vpn-ui/x-ui.db
+```
+
+## Build the standalone tool
 
 ```bash
 go build -o vpnui-migrate ./cmd/vpnui-migrate

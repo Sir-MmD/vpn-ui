@@ -24,6 +24,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/crypto/nodetoken"
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/mhsanaei/3x-ui/v3/internal/migration/vpnui"
 	"github.com/mhsanaei/3x-ui/v3/internal/sub"
 	"github.com/mhsanaei/3x-ui/v3/internal/tunnelmonitor"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/sys"
@@ -695,6 +696,16 @@ func main() {
 	settingCmd.StringVar(&tgbotchatid, "tgbotchatid", "", "Set chat ID for Telegram bot notifications")
 	settingCmd.BoolVar(&enabletgbot, "enabletgbot", false, "Enable notifications via Telegram bot")
 
+	vpnuiMigrateCmd := flag.NewFlagSet("migrate-vpnui", flag.ExitOnError)
+	var vpnuiOldPath string
+	var vpnuiNewPath string
+	var vpnuiDryRun bool
+	var vpnuiForce bool
+	vpnuiMigrateCmd.StringVar(&vpnuiOldPath, "old", "", "Path to the vpn-ui 1.9.x SQLite database")
+	vpnuiMigrateCmd.StringVar(&vpnuiNewPath, "new", "", "Path for the new v3 SQLite database")
+	vpnuiMigrateCmd.BoolVar(&vpnuiDryRun, "dry-run", false, "Read and report without creating the new database")
+	vpnuiMigrateCmd.BoolVar(&vpnuiForce, "force", false, "Allow an existing destination (insert-only migration)")
+
 	oldUsage := flag.Usage
 	flag.Usage = func() {
 		oldUsage()
@@ -755,6 +766,41 @@ func main() {
 		default:
 			fmt.Println("nothing to do: pass --dump <file>, --restore <file> --out <db>, or --dsn <postgres-dsn>")
 		}
+	case "migrate-vpnui":
+		if err := vpnuiMigrateCmd.Parse(os.Args[2:]); err != nil {
+			fmt.Println(err)
+			return
+		}
+		report, err := vpnui.Migrate(vpnui.Options{
+			OldPath: vpnuiOldPath,
+			NewPath: vpnuiNewPath,
+			DryRun:  vpnuiDryRun,
+			Force:   vpnuiForce,
+		})
+		if err != nil {
+			fmt.Println("vpn-ui migration failed:", err)
+			os.Exit(1)
+		}
+		mode := "migrated"
+		if report.DryRun {
+			mode = "dry-run"
+		}
+		fmt.Printf("vpn-ui -> v3 %s: %s", mode, report.OldPath)
+		if !report.DryRun {
+			fmt.Printf(" -> %s", report.NewPath)
+		}
+		fmt.Println()
+		fmt.Printf("  source: users=%d inbounds=%d accounts=%d memberships=%d resellers=%d\n",
+			report.OldCounts["users"], report.OldCounts["inbounds"], report.OldCounts["accounts"],
+			report.OldCounts["account_inbounds"], report.OldCounts["reseller_profiles"])
+		if !report.DryRun {
+			fmt.Printf("  new:    users=%d inbounds=%d clients=%d memberships=%d resellers=%d\n",
+				report.NewCounts["users"], report.NewCounts["inbounds"], report.NewCounts["clients"],
+				report.NewCounts["client_inbounds"], report.NewCounts["reseller_profiles"])
+		}
+		for _, warning := range report.Warnings {
+			fmt.Println("  warning:", warning)
+		}
 	case "setting":
 		err := settingCmd.Parse(os.Args[2:])
 		if err != nil {
@@ -813,6 +859,8 @@ func main() {
 		runCmd.Usage()
 		fmt.Println()
 		settingCmd.Usage()
+		fmt.Println()
+		vpnuiMigrateCmd.Usage()
 	}
 }
 
@@ -822,6 +870,8 @@ Commands:
     run            run web panel
     migrate        migrate from other/old x-ui
     migrate-db     SQLite <-> .dump (--dump/--restore) or copy into PostgreSQL (--dsn)
+    migrate-vpnui  migrate a vpn-ui 1.9.x SQLite database into the v3 schema
+                   (-old <db> -new <db> [-dry-run] [-force])
     encrypt-tokens encrypt node bearer tokens with the configured active key
     setting        set settings
     install-awg-kernel

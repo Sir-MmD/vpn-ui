@@ -96,6 +96,10 @@ build-fe: ## Build the Vite bundles into internal/web/dist
 build: build-fe ## Build the frontend then the Go binary
 	go build ./...
 
+.PHONY: migrate-vpnui
+migrate-vpnui: ## Build the standalone vpn-ui 1.9.x -> v3 migration CLI
+	go build -o vpnui-migrate ./cmd/vpnui-migrate
+
 .PHONY: build-storybook
 build-storybook: ## Build the static Storybook (compile-checks all stories)
 	cd $(FRONTEND) && npm run build-storybook
