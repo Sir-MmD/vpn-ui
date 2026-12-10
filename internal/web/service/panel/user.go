@@ -66,6 +66,11 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		return nil, err
 	}
 
+	// A disabled admin keeps its rows and inbounds but cannot log in.
+	if !user.Enable {
+		return nil, errors.New("invalid credentials")
+	}
+
 	if !crypto.CheckPasswordHash(user.Password, password) {
 		ldapEnabled, _ := s.settingService.GetLdapEnable()
 		if !ldapEnabled {
@@ -99,19 +104,25 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		}
 	}
 
-	twoFactorEnable, err := s.settingService.GetTwoFactorEnable()
-	if err != nil {
-		logger.Warning("check two factor err:", err)
-		return nil, err
-	}
-
-	if twoFactorEnable {
-		twoFactorToken, err := s.settingService.GetTwoFactorToken()
+	// Per-admin TOTP takes precedence. The panel-global pair stays as a fallback
+	// for installations that predate multi-admin and have not migrated yet.
+	twoFactorEnable := user.TwoFactorEnable
+	twoFactorToken := user.TwoFactorToken
+	if !twoFactorEnable {
+		twoFactorEnable, err = s.settingService.GetTwoFactorEnable()
 		if err != nil {
-			logger.Warning("check two factor token err:", err)
+			logger.Warning("check two factor err:", err)
 			return nil, err
 		}
-
+		if twoFactorEnable {
+			twoFactorToken, err = s.settingService.GetTwoFactorToken()
+			if err != nil {
+				logger.Warning("check two factor token err:", err)
+				return nil, err
+			}
+		}
+	}
+	if twoFactorEnable {
 		if !totp.VerifyWithSkew(twoFactorToken, twoFactorCode, time.Now()) {
 			return nil, errors.New("invalid 2fa code")
 		}

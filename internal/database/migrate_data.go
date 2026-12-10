@@ -38,6 +38,9 @@ import (
 func migrationModels() []any {
 	return []any{
 		&model.User{},
+		&model.InboundAccess{},
+		&model.ResellerProfile{},
+		&model.ResellerClient{},
 		&model.Setting{},
 		&model.HistoryOfSeeders{},
 		&model.Node{},

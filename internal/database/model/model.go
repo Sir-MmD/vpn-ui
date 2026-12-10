@@ -41,12 +41,38 @@ const (
 	MASQUE      Protocol = "masque"
 )
 
-// User represents a user account in the 3x-ui panel.
+// User represents a panel account. v3 ships a single admin; vpn-ui extends this
+// to multi-admin with a permission bitmask and a reseller role.
 type User struct {
 	Id         int    `json:"id" gorm:"primaryKey;autoIncrement"`
 	Username   string `json:"username"`
-	Password   string `json:"password"`
+	Password   string `json:"-"`
 	LoginEpoch int64  `json:"-" gorm:"default:0"`
+
+	// Nickname is a human label for the Admins list; it carries no privilege.
+	Nickname string `json:"nickname" form:"nickname"`
+
+	// IsSuperAdmin bypasses Permissions entirely and is the only role that may
+	// manage admins and resellers. Exactly one is seeded from the pre-existing
+	// first user by migrateMultiAdmin.
+	IsSuperAdmin bool `json:"isSuperAdmin" gorm:"default:0"`
+
+	// Permissions is the capability bitmask. Ignored for a super admin and for a
+	// reseller (whose mask is derived from the role, see Permission.Can).
+	Permissions Permission `json:"-" gorm:"default:0"`
+
+	// IsReseller marks an account that sells VPN accounts out of a traffic
+	// balance. It is a role rather than a permission bit because it changes which
+	// objects exist for the account, not just what it may do to them.
+	IsReseller bool `json:"isReseller" gorm:"default:0"`
+
+	// Enable gates login without deleting the account and its owned inbounds.
+	Enable bool `json:"enable" form:"enable" gorm:"default:1"`
+
+	// Per-admin TOTP. New logins honour this; the panel-global pair remains as a
+	// fallback for installations that predate multi-admin.
+	TwoFactorEnable bool   `json:"twoFactorEnable" gorm:"default:0"`
+	TwoFactorToken  string `json:"-"`
 }
 
 // Inbound represents an Xray inbound configuration with traffic statistics and settings.
@@ -990,17 +1016,23 @@ type ClientReverse struct {
 
 // Client represents a client configuration for Xray inbounds with traffic limits and settings.
 type Client struct {
-	ID               string            `json:"id,omitempty"`       // Unique client identifier
-	Security         string            `json:"security"`           // Security method (e.g., "auto", "aes-128-gcm")
-	Password         string            `json:"password,omitempty"` // Client password
-	Flow             string            `json:"flow,omitempty"`     // Flow control (XTLS)
-	Reverse          *ClientReverse    `json:"reverse,omitempty"`  // VLESS simple reverse proxy settings
-	Auth             string            `json:"auth,omitempty"`     // Auth password (Hysteria)
-	WireguardDevices []WireguardDevice `json:"wireguardDevices,omitempty"`
-	WgDeviceLimit    int               `json:"wgDeviceLimit,omitempty"`
-	PrivateKey       string            `json:"privateKey,omitempty"`
-	PublicKey        string            `json:"publicKey,omitempty"`
-	AllowedIPs       []string          `json:"allowedIPs,omitempty"`
+	ID       string         `json:"id,omitempty"`       // Unique client identifier
+	Security string         `json:"security"`           // Security method (e.g., "auto", "aes-128-gcm")
+	Password string         `json:"password,omitempty"` // Client password
+	Flow     string         `json:"flow,omitempty"`     // Flow control (XTLS)
+	Reverse  *ClientReverse `json:"reverse,omitempty"`  // VLESS simple reverse proxy settings
+	Auth     string         `json:"auth,omitempty"`     // Auth password (Hysteria)
+	// vpn-ui credentials and per-account limit overrides.
+	VpnUsername       string            `json:"vpnUsername,omitempty"`
+	NaiveUsername     string            `json:"naiveUsername,omitempty"`
+	SpeedLimitDown    *int              `json:"speedLimitDown,omitempty"`
+	SpeedLimitUp      *int              `json:"speedLimitUp,omitempty"`
+	UserLimitOverride *int              `json:"userLimitOverride,omitempty"`
+	WireguardDevices  []WireguardDevice `json:"wireguardDevices,omitempty"`
+	WgDeviceLimit     int               `json:"wgDeviceLimit,omitempty"`
+	PrivateKey        string            `json:"privateKey,omitempty"`
+	PublicKey         string            `json:"publicKey,omitempty"`
+	AllowedIPs        []string          `json:"allowedIPs,omitempty"`
 	// ClientHostRuleIds binds the client to these host rules, one link each; nil preserves, empty
 	// clears, and bindings with no usable host leave that inbound out of the subscription.
 	ClientHostRuleIds []int `json:"clientHostRuleIds,omitempty" example:"[1,2]"`
@@ -1038,14 +1070,25 @@ type Client struct {
 }
 
 type ClientRecord struct {
-	SnapshotRevision  string            `json:"-" gorm:"->;not null;default:''"`
-	Id                int               `json:"id" gorm:"primaryKey;autoIncrement"`
-	Email             string            `json:"email" gorm:"uniqueIndex;not null"`
-	SubID             string            `json:"subId" gorm:"index;column:sub_id"`
-	UUID              string            `json:"uuid" gorm:"column:uuid"`
-	Password          string            `json:"password"`
-	Auth              string            `json:"auth"`
-	Flow              string            `json:"flow"`
+	SnapshotRevision string `json:"-" gorm:"->;not null;default:''"`
+	Id               int    `json:"id" gorm:"primaryKey;autoIncrement"`
+	Email            string `json:"email" gorm:"uniqueIndex;not null"`
+	SubID            string `json:"subId" gorm:"index;column:sub_id"`
+	UUID             string `json:"uuid" gorm:"column:uuid"`
+	Password         string `json:"password"`
+	Auth             string `json:"auth"`
+	Flow             string `json:"flow"`
+	// vpn-ui credentials. VpnUsername is the login used by the daemon protocols
+	// (OpenVPN, L2TP, PPTP, SSTP, IKEv2, OpenConnect, SSH); NaiveUsername is the
+	// HTTP Basic name for NaiveProxy. Password above is shared by credential
+	// protocols, as in 2.9.3.
+	VpnUsername   string `json:"vpnUsername" gorm:"column:vpn_username"`
+	NaiveUsername string `json:"naiveUsername" gorm:"column:naive_username"`
+	// Per-account overrides of the inbound limits. nil means inherit; 0 is a real
+	// value (unlimited for the rates). Rates are KB/s.
+	SpeedLimitDown    *int              `json:"speedLimitDown" gorm:"column:speed_limit_down"`
+	SpeedLimitUp      *int              `json:"speedLimitUp" gorm:"column:speed_limit_up"`
+	UserLimitOverride *int              `json:"userLimitOverride" gorm:"column:user_limit_override"`
 	Security          string            `json:"security"`
 	Reverse           string            `json:"reverse" gorm:"column:reverse"`
 	ClientHostRuleIds []int             `json:"clientHostRuleIds,omitempty" gorm:"serializer:json;column:client_host_rule_ids" example:"[1,2]"`
@@ -1182,7 +1225,17 @@ type ClientInbound struct {
 	ClientId     int    `json:"clientId" gorm:"primaryKey;column:client_id;index"`
 	InboundId    int    `json:"inboundId" gorm:"primaryKey;column:inbound_id;index"`
 	FlowOverride string `json:"flowOverride" gorm:"column:flow_override"`
-	CreatedAt    int64  `json:"createdAt" gorm:"autoCreateTime:milli"`
+	// Slot is the account's index into this inbound's address pool. It is per
+	// membership: one account on N pool inbounds legitimately consumes N slots.
+	Slot *int `json:"slot" gorm:"column:slot"`
+	// Enable is "served on this inbound", distinct from ClientRecord.Enable
+	// ("live at all"). NULL means served, so rows predating the column keep
+	// working.
+	Enable *bool `json:"enable" gorm:"column:enable"`
+	// Extra preserves the original client JSON for fields the account layer does
+	// not model (per-device keys, peer slots, future protocol fields).
+	Extra     string `json:"-" gorm:"column:extra"`
+	CreatedAt int64  `json:"createdAt" gorm:"autoCreateTime:milli"`
 }
 
 func (ClientInbound) TableName() string { return "client_inbounds" }
@@ -1375,6 +1428,11 @@ func (c *Client) ToRecord() *ClientRecord {
 		Auth:              c.Auth,
 		Flow:              c.Flow,
 		Security:          c.Security,
+		VpnUsername:       c.VpnUsername,
+		NaiveUsername:     c.NaiveUsername,
+		SpeedLimitDown:    c.SpeedLimitDown,
+		SpeedLimitUp:      c.SpeedLimitUp,
+		UserLimitOverride: c.UserLimitOverride,
 		ClientHostRuleIds: CloneClientHostRuleIds(c.ClientHostRuleIds),
 		LimitIP:           c.LimitIP,
 		TotalGB:           c.TotalGB,
@@ -1437,6 +1495,11 @@ func (r *ClientRecord) ToClient() *Client {
 		Auth:              r.Auth,
 		Flow:              r.Flow,
 		Security:          r.Security,
+		VpnUsername:       r.VpnUsername,
+		NaiveUsername:     r.NaiveUsername,
+		SpeedLimitDown:    r.SpeedLimitDown,
+		SpeedLimitUp:      r.SpeedLimitUp,
+		UserLimitOverride: r.UserLimitOverride,
 		ClientHostRuleIds: CloneClientHostRuleIds(r.ClientHostRuleIds),
 		LimitIP:           r.LimitIP,
 		TotalGB:           r.TotalGB,

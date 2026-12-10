@@ -70,6 +70,9 @@ const sqliteBackupDirPrefix = ".x-ui-backup-"
 func allModels() []any {
 	return []any{
 		&model.User{},
+		&model.InboundAccess{},
+		&model.ResellerProfile{},
+		&model.ResellerClient{},
 		&model.Inbound{},
 		&model.OutboundTraffics{},
 		&model.Setting{},
@@ -98,6 +101,33 @@ func allModels() []any {
 		&model.ClientTrafficWindow{},
 		&model.ClientChangeLog{},
 	}
+}
+
+// migrateMultiAdmin promotes the pre-existing single panel user to super admin
+// when the multi-admin columns first appear. It is a no-op once any super admin
+// exists, including on a fresh database (EnsureFirstUser runs after InitDB).
+func migrateMultiAdmin() error {
+	var count int64
+	if err := db.Model(&model.User{}).Where("is_super_admin = ?", true).Count(&count).Error; err != nil {
+		return err
+	}
+	if count > 0 {
+		return nil
+	}
+	var user model.User
+	err := db.Model(&model.User{}).Order("id asc").First(&user).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if err := db.Model(&model.User{}).Where("id = ?", user.Id).
+		Updates(map[string]any{"is_super_admin": true, "enable": true}).Error; err != nil {
+		return err
+	}
+	log.Printf("multi-admin migration: promoted user %q (id %d) to super admin", user.Username, user.Id)
+	return nil
 }
 
 func migrateClientTrafficLastSubFetchColumn() error {
@@ -194,6 +224,9 @@ func initModels() error {
 		return err
 	}
 	if err := migrateApiTokenScopeAndExpiry(); err != nil {
+		return err
+	}
+	if err := migrateMultiAdmin(); err != nil {
 		return err
 	}
 	if err := dropLegacyForeignKeys(); err != nil {
@@ -1535,7 +1568,12 @@ func EnsureFirstUser() (username, password string, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	if err := db.Create(&model.User{Username: username, Password: hashedPassword}).Error; err != nil {
+	if err := db.Create(&model.User{
+		Username:     username,
+		Password:     hashedPassword,
+		IsSuperAdmin: true,
+		Enable:       true,
+	}).Error; err != nil {
 		return "", "", err
 	}
 	return username, password, nil
