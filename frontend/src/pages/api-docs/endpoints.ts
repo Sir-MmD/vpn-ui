@@ -3275,6 +3275,105 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'access',
+    title: 'Admins, Resellers & Custom Protocols',
+    description:
+      'vpn-ui multi-admin management, reseller balances and the custom-protocol registry. Admin and reseller mutation routes require a super-admin session; <code>/admins/current</code> is available to every logged-in panel user.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/admins',
+        summary: 'List panel admins, excluding resellers.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/admins/current',
+        summary: 'Return the logged-in user’s profile, role and permission slugs.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/admins/get/:id',
+        summary: 'Return one admin with permissions and inbound grants.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Admin user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/add',
+        summary: 'Create an admin with username, password, permissions and inbound grants.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/update/:id',
+        summary: 'Update an admin. An empty password keeps the existing one.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Admin user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/del/:id',
+        summary: 'Delete an admin. The last super admin cannot be deleted.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Admin user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/admins/inbounds/:id',
+        summary: 'Replace the exact set of inbounds an admin may see.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Admin user id.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/resellers',
+        summary: 'List reseller accounts with balances and owned-account counts.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/resellers/get/:id',
+        summary: 'Return one reseller profile.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Reseller user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/resellers/add',
+        summary: 'Create a reseller user and profile.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/resellers/update/:id',
+        summary: 'Update a reseller user and profile levers.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Reseller user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/resellers/del/:id',
+        summary: 'Delete a reseller that owns no accounts.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Reseller user id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/resellers/allowance/:id',
+        summary: 'Set a reseller’s traffic allowance or unlimited flag.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Reseller user id.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/protocols',
+        summary: 'List the custom vpn-ui protocol registry and readiness flags.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/protocols/:slug',
+        summary: 'Return one custom protocol definition.',
+        params: [{ name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug, e.g. gre.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/protocols/:slug/validate',
+        summary: 'Validate an inbound settings object for a custom protocol.',
+        params: [{ name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug, e.g. gre.' }],
+      },
+    ],
+  },
+
+  {
     id: 'websocket',
     title: 'WebSocket',
     description:
