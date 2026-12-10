@@ -550,6 +550,7 @@ export const ClientSchema = z.object({
   id: z.string().optional(),
   keepAlive: z.union([z.number().int(), z.string()]).optional(),
   limitIp: z.number().int(),
+  naiveUsername: z.string().optional(),
   password: z.string().optional(),
   preSharedKey: z.string().optional(),
   privateKey: z.string().optional(),
@@ -561,12 +562,16 @@ export const ClientSchema = z.object({
   reverse: z.lazy(() => ClientReverseSchema).nullable().optional(),
   secret: z.string().optional(),
   security: z.string(),
+  speedLimitDown: z.number().int().nullable().optional(),
+  speedLimitUp: z.number().int().nullable().optional(),
   subId: z.string(),
   tgId: z.number().int(),
   totalGB: z.number().int(),
   trafficReset: z.enum(['never', 'hourly', 'daily', 'weekly', 'monthly']).optional(),
   trafficResetDay: z.number().int().min(1).max(31).optional(),
   updated_at: z.number().int().optional(),
+  userLimitOverride: z.number().int().nullable().optional(),
+  vpnUsername: z.string().optional(),
   wgDeviceLimit: z.number().int().optional(),
   wireguardDevices: z.array(z.lazy(() => WireguardDeviceSchema)).optional(),
 });
@@ -586,8 +591,10 @@ export type ClientChangeLog = z.infer<typeof ClientChangeLogSchema>;
 export const ClientInboundSchema = z.object({
   clientId: z.number().int(),
   createdAt: z.number().int(),
+  enable: z.boolean().nullable().optional(),
   flowOverride: z.string(),
   inboundId: z.number().int(),
+  slot: z.number().int().nullable().optional(),
 });
 export type ClientInbound = z.infer<typeof ClientInboundSchema>;
 
@@ -627,6 +634,7 @@ export const ClientRecordSchema = z.object({
   keepAlive: z.union([z.number().int(), z.string()]),
   limitHwid: z.number().int(),
   limitIp: z.number().int(),
+  naiveUsername: z.string(),
   password: z.string(),
   preSharedKey: z.string(),
   privateKey: z.string(),
@@ -638,13 +646,17 @@ export const ClientRecordSchema = z.object({
   reverse: z.unknown(),
   secret: z.string(),
   security: z.string(),
+  speedLimitDown: z.number().int().nullable().optional(),
+  speedLimitUp: z.number().int().nullable().optional(),
   subId: z.string(),
   tgId: z.number().int(),
   totalGB: z.number().int(),
   trafficReset: z.string(),
   trafficResetDay: z.number().int(),
   updatedAt: z.number().int(),
+  userLimitOverride: z.number().int().nullable().optional(),
   uuid: z.string(),
+  vpnUsername: z.string(),
   wgDeviceLimit: z.number().int(),
   wireguardDevices: z.array(z.lazy(() => WireguardDeviceSchema)),
 });
@@ -931,7 +943,7 @@ export const InboundSchema = z.object({
   originNodeGuid: z.string().optional(),
   port: z.number().int().min(0).max(65535),
   preserveClientTraffic: z.boolean().nullable().optional(),
-  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque']),
+  protocol: z.enum(['vmess', 'vless', 'trojan', 'shadowsocks', 'wireguard', 'hysteria', 'http', 'mixed', 'tunnel', 'tun', 'mtproto', 'amneziawg', 'tuic', 'masque', 'l2tp', 'pptp', 'openvpn', 'openconnect', 'sstp', 'ikev2', 'wg-c', 'awg', 'gre', 'ssh', 'anytls', 'naive']),
   remark: z.string(),
   settings: z.unknown(),
   shareAddr: z.string(),
@@ -1507,8 +1519,12 @@ export const TuicServerSettingsSchema = z.object({
 export type TuicServerSettings = z.infer<typeof TuicServerSettingsSchema>;
 
 export const UserSchema = z.object({
+  enable: z.boolean(),
   id: z.number().int(),
-  password: z.string(),
+  isReseller: z.boolean(),
+  isSuperAdmin: z.boolean(),
+  nickname: z.string(),
+  twoFactorEnable: z.boolean(),
   username: z.string(),
 });
 export type User = z.infer<typeof UserSchema>;

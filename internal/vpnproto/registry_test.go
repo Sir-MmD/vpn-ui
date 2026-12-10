@@ -33,6 +33,24 @@ func TestRegistryListsCustomProtocols(t *testing.T) {
 	}
 }
 
+func TestValidate(t *testing.T) {
+	if err := Validate(model.GRE, `{"remote":"198.51.100.2"}`); err != nil {
+		t.Fatalf("valid GRE settings rejected: %v", err)
+	}
+	if err := Validate(model.GRE, `{"remote":"nope"}`); err == nil {
+		t.Fatal("invalid GRE remote accepted")
+	}
+	if err := Validate(model.GRE, `[]`); err == nil {
+		t.Fatal("non-object settings accepted")
+	}
+	if err := Validate(model.OpenVPN, `{"proto":"sctp"}`); err == nil {
+		t.Fatal("invalid OpenVPN proto accepted")
+	}
+	if err := Validate(model.VLESS, `{}`); err == nil {
+		t.Fatal("native protocol treated as a custom protocol")
+	}
+}
+
 func TestGREGValidation(t *testing.T) {
 	def, ok := Get(model.GRE)
 	if !ok || def.ValidateSettings == nil {

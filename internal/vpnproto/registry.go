@@ -9,10 +9,12 @@
 package vpnproto
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"sort"
+	"strings"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 )
@@ -75,6 +77,26 @@ func List() []Definition {
 func IsCustom(protocol model.Protocol) bool {
 	_, ok := registry[protocol]
 	return ok
+}
+
+// Validate parses an inbound settings JSON object and runs the protocol's
+// validator. An empty document is treated as an empty object.
+func Validate(protocol model.Protocol, settings string) error {
+	def, ok := Get(protocol)
+	if !ok {
+		return fmt.Errorf("protocol %q is not registered", protocol)
+	}
+	if strings.TrimSpace(settings) == "" {
+		settings = "{}"
+	}
+	var obj map[string]any
+	if err := json.Unmarshal([]byte(settings), &obj); err != nil {
+		return fmt.Errorf("settings must be a JSON object: %w", err)
+	}
+	if def.ValidateSettings != nil {
+		return def.ValidateSettings(obj)
+	}
+	return nil
 }
 
 func init() {

@@ -21,6 +21,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
 
@@ -217,6 +218,13 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 			continue
 		}
 		if inbound.Protocol == model.MTProto || inbound.Protocol == model.AmneziaWG || inbound.Protocol == model.TUIC {
+			continue
+		}
+		// vpn-ui custom protocols are served by their own handler/daemon, not by
+		// Xray's inbound config. Until a handler is wired in Phase 3 the row must
+		// still be skipped here, or a migrated database would make every Xray
+		// restart fail on an unknown protocol.
+		if vpnproto.IsCustom(inbound.Protocol) {
 			continue
 		}
 		if err := normalizeVlessFallbacks(inbound); err != nil {

@@ -538,6 +538,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "id": "",
     "keepAlive": 0,
     "limitIp": 0,
+    "naiveUsername": "",
     "password": "",
     "preSharedKey": "",
     "privateKey": "",
@@ -549,12 +550,16 @@ export const EXAMPLES: Record<string, unknown> = {
     "reverse": null,
     "secret": "ee1234567890abcdef1234567890abcd7777772e636c6f7564666c6172652e636f6d",
     "security": "",
+    "speedLimitDown": null,
+    "speedLimitUp": null,
     "subId": "",
     "tgId": 0,
     "totalGB": 0,
     "trafficReset": "never",
     "trafficResetDay": 1,
     "updated_at": 0,
+    "userLimitOverride": null,
+    "vpnUsername": "",
     "wgDeviceLimit": 0,
     "wireguardDevices": [
       {
@@ -582,8 +587,10 @@ export const EXAMPLES: Record<string, unknown> = {
   "ClientInbound": {
     "clientId": 0,
     "createdAt": 0,
+    "enable": null,
     "flowOverride": "",
-    "inboundId": 0
+    "inboundId": 0,
+    "slot": null
   },
   "ClientNodeUsage": {
     "down": 2097152,
@@ -661,6 +668,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "keepAlive": 0,
     "limitHwid": 0,
     "limitIp": 0,
+    "naiveUsername": "",
     "password": "",
     "preSharedKey": "",
     "privateKey": "",
@@ -672,13 +680,17 @@ export const EXAMPLES: Record<string, unknown> = {
     "reverse": null,
     "secret": "",
     "security": "",
+    "speedLimitDown": null,
+    "speedLimitUp": null,
     "subId": "",
     "tgId": 0,
     "totalGB": 0,
     "trafficReset": "",
     "trafficResetDay": 0,
     "updatedAt": 0,
+    "userLimitOverride": null,
     "uuid": "",
+    "vpnUsername": "",
     "wgDeviceLimit": 0,
     "wireguardDevices": [
       {
@@ -1631,8 +1643,12 @@ export const EXAMPLES: Record<string, unknown> = {
     "zero_rtt_handshake": false
   },
   "User": {
+    "enable": false,
     "id": 0,
-    "password": "",
+    "isReseller": false,
+    "isSuperAdmin": false,
+    "nickname": "",
+    "twoFactorEnable": false,
     "username": ""
   },
   "WireguardDevice": {

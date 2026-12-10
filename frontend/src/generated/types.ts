@@ -525,6 +525,7 @@ export interface Client {
   id?: string;
   keepAlive?: number | string;
   limitIp: number;
+  naiveUsername?: string;
   password?: string;
   preSharedKey?: string;
   privateKey?: string;
@@ -536,12 +537,16 @@ export interface Client {
   reverse?: ClientReverse | null;
   secret?: string;
   security: string;
+  speedLimitDown?: number | null;
+  speedLimitUp?: number | null;
   subId: string;
   tgId: number;
   totalGB: number;
   trafficReset?: string;
   trafficResetDay?: number;
   updated_at?: number;
+  userLimitOverride?: number | null;
+  vpnUsername?: string;
   wgDeviceLimit?: number;
   wireguardDevices?: WireguardDevice[];
 }
@@ -559,8 +564,10 @@ export interface ClientChangeLog {
 export interface ClientInbound {
   clientId: number;
   createdAt: number;
+  enable?: boolean | null;
   flowOverride: string;
   inboundId: number;
+  slot?: number | null;
 }
 
 export interface ClientNodeUsage {
@@ -597,6 +604,7 @@ export interface ClientRecord {
   keepAlive: number | string;
   limitHwid: number;
   limitIp: number;
+  naiveUsername: string;
   password: string;
   preSharedKey: string;
   privateKey: string;
@@ -608,13 +616,17 @@ export interface ClientRecord {
   reverse: unknown;
   secret: string;
   security: string;
+  speedLimitDown?: number | null;
+  speedLimitUp?: number | null;
   subId: string;
   tgId: number;
   totalGB: number;
   trafficReset: string;
   trafficResetDay: number;
   updatedAt: number;
+  userLimitOverride?: number | null;
   uuid: string;
+  vpnUsername: string;
   wgDeviceLimit: number;
   wireguardDevices: WireguardDevice[];
 }
@@ -1412,8 +1424,12 @@ export interface TuicServerSettings {
 }
 
 export interface User {
+  enable: boolean;
   id: number;
-  password: string;
+  isReseller: boolean;
+  isSuperAdmin: boolean;
+  nickname: string;
+  twoFactorEnable: boolean;
   username: string;
 }
 

@@ -26,6 +26,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/netsafe"
 	wgutil "github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 
@@ -1306,9 +1307,41 @@ func (s *InboundService) normalizeMtprotoXrayPort(inbound *model.Inbound, oldSet
 // It validates port uniqueness, client email uniqueness, and required fields,
 // then saves the inbound to the database and optionally adds it to the running Xray instance.
 // Returns the created inbound, whether Xray needs restart, and any error.
+// validateCustomProtocolSettings parses and validates the settings of a custom
+// vpn-ui protocol. It is a no-op for native 3.x protocols.
+func validateCustomProtocolSettings(inbound *model.Inbound) error {
+	if !vpnproto.IsCustom(inbound.Protocol) {
+		return nil
+	}
+	if err := vpnproto.Validate(inbound.Protocol, inbound.Settings); err != nil {
+		return err
+	}
+	return nil
+}
+
+// validateCustomProtocolCreate also refuses to create a custom inbound before
+// its data-plane handler exists. Without this a row would be saved, skipped by
+// Xray, and silently never serve traffic.
+func validateCustomProtocolCreate(inbound *model.Inbound) error {
+	if err := validateCustomProtocolSettings(inbound); err != nil {
+		return err
+	}
+	if !vpnproto.IsCustom(inbound.Protocol) {
+		return nil
+	}
+	def, _ := vpnproto.Get(inbound.Protocol)
+	if !def.Ready {
+		return fmt.Errorf("protocol %s is not implemented yet; its data plane is still being ported", inbound.Protocol)
+	}
+	return nil
+}
+
 func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
 	defer InvalidateSubData()
 	inbound.Id = 0
+	if err := validateCustomProtocolCreate(inbound); err != nil {
+		return inbound, false, err
+	}
 	if err := normalizeVlessFallbacks(inbound); err != nil {
 		return nil, false, err
 	}
@@ -2038,6 +2071,9 @@ func validateUpdatedInboundClients(protocol model.Protocol, clients, existing []
 
 func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
 	defer InvalidateSubData()
+	if err := validateCustomProtocolSettings(inbound); err != nil {
+		return inbound, false, err
+	}
 	legacyShareAddr := legacyMtprotoShareAddr(inbound)
 	inbound.TrafficResetDay = normalizeTrafficResetDay(inbound.TrafficResetDay)
 	// Normalize streamSettings based on protocol

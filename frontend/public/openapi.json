@@ -2241,6 +2241,9 @@
             "description": "IP limit for this client",
             "type": "integer"
           },
+          "naiveUsername": {
+            "type": "string"
+          },
           "password": {
             "description": "Client password",
             "type": "string"
@@ -2287,6 +2290,14 @@
             "description": "Security method (e.g., \"auto\", \"aes-128-gcm\")",
             "type": "string"
           },
+          "speedLimitDown": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "speedLimitUp": {
+            "nullable": true,
+            "type": "integer"
+          },
           "subId": {
             "description": "Subscription identifier",
             "type": "string"
@@ -2321,6 +2332,14 @@
             "description": "Last update timestamp",
             "format": "int64",
             "type": "integer"
+          },
+          "userLimitOverride": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "vpnUsername": {
+            "description": "vpn-ui credentials and per-account limit overrides.",
+            "type": "string"
           },
           "wgDeviceLimit": {
             "type": "integer"
@@ -2404,10 +2423,20 @@
             "format": "int64",
             "type": "integer"
           },
+          "enable": {
+            "description": "Enable is \"served on this inbound\", distinct from ClientRecord.Enable\n(\"live at all\"). NULL means served, so rows predating the column keep\nworking.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "flowOverride": {
             "type": "string"
           },
           "inboundId": {
+            "type": "integer"
+          },
+          "slot": {
+            "description": "Slot is the account's index into this inbound's address pool. It is per\nmembership: one account on N pool inbounds legitimately consumes N slots.",
+            "nullable": true,
             "type": "integer"
           }
         },
@@ -2566,6 +2595,9 @@
           "limitIp": {
             "type": "integer"
           },
+          "naiveUsername": {
+            "type": "string"
+          },
           "password": {
             "type": "string"
           },
@@ -2597,6 +2629,15 @@
           "security": {
             "type": "string"
           },
+          "speedLimitDown": {
+            "description": "Per-account overrides of the inbound limits. nil means inherit; 0 is a real\nvalue (unlimited for the rates). Rates are KB/s.",
+            "nullable": true,
+            "type": "integer"
+          },
+          "speedLimitUp": {
+            "nullable": true,
+            "type": "integer"
+          },
           "subId": {
             "type": "string"
           },
@@ -2618,7 +2659,15 @@
             "format": "int64",
             "type": "integer"
           },
+          "userLimitOverride": {
+            "nullable": true,
+            "type": "integer"
+          },
           "uuid": {
+            "type": "string"
+          },
+          "vpnUsername": {
+            "description": "vpn-ui credentials. VpnUsername is the login used by the daemon protocols\n(OpenVPN, L2TP, PPTP, SSTP, IKEv2, OpenConnect, SSH); NaiveUsername is the\nHTTP Basic name for NaiveProxy. Password above is shared by credential\nprotocols, as in 2.9.3.",
             "type": "string"
           },
           "wgDeviceLimit": {
@@ -2647,6 +2696,7 @@
           "keepAlive",
           "limitHwid",
           "limitIp",
+          "naiveUsername",
           "password",
           "preSharedKey",
           "privateKey",
@@ -2665,6 +2715,7 @@
           "trafficResetDay",
           "updatedAt",
           "uuid",
+          "vpnUsername",
           "wgDeviceLimit",
           "wireguardDevices"
         ],
@@ -3896,7 +3947,19 @@
               "mtproto",
               "amneziawg",
               "tuic",
-              "masque"
+              "masque",
+              "l2tp",
+              "pptp",
+              "openvpn",
+              "openconnect",
+              "sstp",
+              "ikev2",
+              "wg-c",
+              "awg",
+              "gre",
+              "ssh",
+              "anytls",
+              "naive"
             ],
             "example": "vless",
             "type": "string"
@@ -6275,21 +6338,42 @@
         "type": "object"
       },
       "User": {
-        "description": "User represents a user account in the 3x-ui panel.",
+        "description": "User represents a panel account. v3 ships a single admin; vpn-ui extends this\nto multi-admin with a permission bitmask and a reseller role.",
         "properties": {
+          "enable": {
+            "description": "Enable gates login without deleting the account and its owned inbounds.",
+            "type": "boolean"
+          },
           "id": {
             "type": "integer"
           },
-          "password": {
+          "isReseller": {
+            "description": "IsReseller marks an account that sells VPN accounts out of a traffic\nbalance. It is a role rather than a permission bit because it changes which\nobjects exist for the account, not just what it may do to them.",
+            "type": "boolean"
+          },
+          "isSuperAdmin": {
+            "description": "IsSuperAdmin bypasses Permissions entirely and is the only role that may\nmanage admins and resellers. Exactly one is seeded from the pre-existing\nfirst user by migrateMultiAdmin.",
+            "type": "boolean"
+          },
+          "nickname": {
+            "description": "Nickname is a human label for the Admins list; it carries no privilege.",
             "type": "string"
+          },
+          "twoFactorEnable": {
+            "description": "Per-admin TOTP. New logins honour this; the panel-global pair remains as a\nfallback for installations that predate multi-admin.",
+            "type": "boolean"
           },
           "username": {
             "type": "string"
           }
         },
         "required": [
+          "enable",
           "id",
-          "password",
+          "isReseller",
+          "isSuperAdmin",
+          "nickname",
+          "twoFactorEnable",
           "username"
         ],
         "type": "object"
