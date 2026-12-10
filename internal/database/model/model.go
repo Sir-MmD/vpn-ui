@@ -39,6 +39,22 @@ const (
 	AmneziaWG   Protocol = "amneziawg"
 	TUIC        Protocol = "tuic"
 	MASQUE      Protocol = "masque"
+
+	// vpn-ui custom protocols. They are registered through the protocol
+	// registry; the model accepts them so settings can be stored before their
+	// handlers land.
+	L2TP        Protocol = "l2tp"
+	PPTP        Protocol = "pptp"
+	OpenVPN     Protocol = "openvpn"
+	OpenConnect Protocol = "openconnect"
+	SSTP        Protocol = "sstp"
+	IKEv2       Protocol = "ikev2"
+	WG_C        Protocol = "wg-c"
+	AWG         Protocol = "awg"
+	GRE         Protocol = "gre"
+	SSH         Protocol = "ssh"
+	AnyTLS      Protocol = "anytls"
+	Naive       Protocol = "naive"
 )
 
 // User represents a panel account. v3 ships a single admin; vpn-ui extends this
@@ -99,7 +115,7 @@ type Inbound struct {
 	// Xray configuration fields
 	Listen            string   `json:"listen" form:"listen"`
 	Port              int      `json:"port" form:"port" validate:"gte=0,lte=65535" example:"443"`
-	Protocol          Protocol `json:"protocol" form:"protocol" validate:"required,oneof=vmess vless trojan shadowsocks wireguard hysteria http mixed tunnel tun mtproto amneziawg tuic masque" example:"vless"`
+	Protocol          Protocol `json:"protocol" form:"protocol" validate:"required,oneof=vmess vless trojan shadowsocks wireguard hysteria http mixed tunnel tun mtproto amneziawg tuic masque l2tp pptp openvpn openconnect sstp ikev2 wg-c awg gre ssh anytls naive" example:"vless"`
 	Settings          string   `json:"settings" form:"settings"`
 	StreamSettings    string   `json:"streamSettings" form:"streamSettings"`
 	Tag               string   `json:"tag" form:"tag" gorm:"unique" example:"in-443-tcp"`

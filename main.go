@@ -18,7 +18,9 @@ import (
 	"syscall"
 	_ "unsafe"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/backend"
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
+	"github.com/mhsanaei/3x-ui/v3/internal/corebundle"
 	"github.com/mhsanaei/3x-ui/v3/internal/crypto/nodetoken"
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
@@ -72,6 +74,38 @@ func initNodeTokenCrypto() error {
 	return nil
 }
 
+// extractBundledCores installs the assets baked into the binary: the pinned
+// patched Xray core, the base geo files, and the VPN daemon/client bundles. A
+// checkout or release without those assets is a no-op; failures are logged and
+// never block panel startup, matching the historical vpn-ui behavior.
+func extractBundledCores() {
+	binDir := config.GetBinFolderPath()
+	if corebundle.HasXray() {
+		if path, err := corebundle.ExtractXray(binDir); err != nil {
+			logger.Warning("extract embedded xray: ", err)
+		} else {
+			logger.Info("extracted embedded xray: ", path)
+		}
+	}
+	if files, err := corebundle.ExtractGeofiles(binDir); err != nil {
+		logger.Warning("extract embedded geofiles: ", err)
+	} else if len(files) > 0 {
+		logger.Info("extracted embedded geofiles: ", strings.Join(files, ", "))
+	}
+	if backend.Available() {
+		if names, err := backend.Extract(); err != nil {
+			logger.Warning("extract embedded VPN daemons: ", err)
+		} else if len(names) > 0 {
+			logger.Info("extracted embedded VPN daemons: ", strings.Join(names, ", "))
+		}
+	}
+	if names, err := backend.ExtractClients(); err != nil {
+		logger.Warning("extract embedded VPN clients: ", err)
+	} else if len(names) > 0 {
+		logger.Info("extracted embedded VPN clients: ", strings.Join(names, ", "))
+	}
+}
+
 // runWebServer initializes and starts the web server for the 3x-ui panel.
 func runWebServer() {
 	log.Printf("Starting %v %v", config.GetName(), config.GetPanelVersion())
@@ -123,6 +157,8 @@ func runWebServer() {
 	if password != "" {
 		log.Printf("No panel user existed, so one was generated. Username: %s  Password: %s  (shown once; change it in Panel Settings)", username, password)
 	}
+
+	extractBundledCores()
 
 	server := web.NewServer(sub.NewLinkProvider())
 	global.SetWebServer(server)
