@@ -2241,6 +2241,9 @@
             "description": "IP limit for this client",
             "type": "integer"
           },
+          "naiveUsername": {
+            "type": "string"
+          },
           "password": {
             "description": "Client password",
             "type": "string"
@@ -2287,6 +2290,14 @@
             "description": "Security method (e.g., \"auto\", \"aes-128-gcm\")",
             "type": "string"
           },
+          "speedLimitDown": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "speedLimitUp": {
+            "nullable": true,
+            "type": "integer"
+          },
           "subId": {
             "description": "Subscription identifier",
             "type": "string"
@@ -2321,6 +2332,14 @@
             "description": "Last update timestamp",
             "format": "int64",
             "type": "integer"
+          },
+          "userLimitOverride": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "vpnUsername": {
+            "description": "vpn-ui credentials and per-account limit overrides.",
+            "type": "string"
           },
           "wgDeviceLimit": {
             "type": "integer"
@@ -2404,10 +2423,20 @@
             "format": "int64",
             "type": "integer"
           },
+          "enable": {
+            "description": "Enable is \"served on this inbound\", distinct from ClientRecord.Enable\n(\"live at all\"). NULL means served, so rows predating the column keep\nworking.",
+            "nullable": true,
+            "type": "boolean"
+          },
           "flowOverride": {
             "type": "string"
           },
           "inboundId": {
+            "type": "integer"
+          },
+          "slot": {
+            "description": "Slot is the account's index into this inbound's address pool. It is per\nmembership: one account on N pool inbounds legitimately consumes N slots.",
+            "nullable": true,
             "type": "integer"
           }
         },
@@ -2566,6 +2595,9 @@
           "limitIp": {
             "type": "integer"
           },
+          "naiveUsername": {
+            "type": "string"
+          },
           "password": {
             "type": "string"
           },
@@ -2597,6 +2629,15 @@
           "security": {
             "type": "string"
           },
+          "speedLimitDown": {
+            "description": "Per-account overrides of the inbound limits. nil means inherit; 0 is a real\nvalue (unlimited for the rates). Rates are KB/s.",
+            "nullable": true,
+            "type": "integer"
+          },
+          "speedLimitUp": {
+            "nullable": true,
+            "type": "integer"
+          },
           "subId": {
             "type": "string"
           },
@@ -2618,7 +2659,15 @@
             "format": "int64",
             "type": "integer"
           },
+          "userLimitOverride": {
+            "nullable": true,
+            "type": "integer"
+          },
           "uuid": {
+            "type": "string"
+          },
+          "vpnUsername": {
+            "description": "vpn-ui credentials. VpnUsername is the login used by the daemon protocols\n(OpenVPN, L2TP, PPTP, SSTP, IKEv2, OpenConnect, SSH); NaiveUsername is the\nHTTP Basic name for NaiveProxy. Password above is shared by credential\nprotocols, as in 2.9.3.",
             "type": "string"
           },
           "wgDeviceLimit": {
@@ -2647,6 +2696,7 @@
           "keepAlive",
           "limitHwid",
           "limitIp",
+          "naiveUsername",
           "password",
           "preSharedKey",
           "privateKey",
@@ -2665,6 +2715,7 @@
           "trafficResetDay",
           "updatedAt",
           "uuid",
+          "vpnUsername",
           "wgDeviceLimit",
           "wireguardDevices"
         ],
@@ -3896,7 +3947,19 @@
               "mtproto",
               "amneziawg",
               "tuic",
-              "masque"
+              "masque",
+              "l2tp",
+              "pptp",
+              "openvpn",
+              "openconnect",
+              "sstp",
+              "ikev2",
+              "wg-c",
+              "awg",
+              "gre",
+              "ssh",
+              "anytls",
+              "naive"
             ],
             "example": "vless",
             "type": "string"
@@ -6275,21 +6338,42 @@
         "type": "object"
       },
       "User": {
-        "description": "User represents a user account in the 3x-ui panel.",
+        "description": "User represents a panel account. v3 ships a single admin; vpn-ui extends this\nto multi-admin with a permission bitmask and a reseller role.",
         "properties": {
+          "enable": {
+            "description": "Enable gates login without deleting the account and its owned inbounds.",
+            "type": "boolean"
+          },
           "id": {
             "type": "integer"
           },
-          "password": {
+          "isReseller": {
+            "description": "IsReseller marks an account that sells VPN accounts out of a traffic\nbalance. It is a role rather than a permission bit because it changes which\nobjects exist for the account, not just what it may do to them.",
+            "type": "boolean"
+          },
+          "isSuperAdmin": {
+            "description": "IsSuperAdmin bypasses Permissions entirely and is the only role that may\nmanage admins and resellers. Exactly one is seeded from the pre-existing\nfirst user by migrateMultiAdmin.",
+            "type": "boolean"
+          },
+          "nickname": {
+            "description": "Nickname is a human label for the Admins list; it carries no privilege.",
             "type": "string"
+          },
+          "twoFactorEnable": {
+            "description": "Per-admin TOTP. New logins honour this; the panel-global pair remains as a\nfallback for installations that predate multi-admin.",
+            "type": "boolean"
           },
           "username": {
             "type": "string"
           }
         },
         "required": [
+          "enable",
           "id",
-          "password",
+          "isReseller",
+          "isSuperAdmin",
+          "nickname",
+          "twoFactorEnable",
           "username"
         ],
         "type": "object"
@@ -6430,6 +6514,10 @@
     {
       "name": "Subscription Server",
       "description": "A separate HTTP/HTTPS server that serves proxy subscription links (standard, JSON, and Clash) to clients. The server listens on its own port (default 2096) and is configured in Settings → Subscription. Fresh panels generate random path prefixes for each format; all paths remain configurable. Every subscription endpoint sets response headers for client apps to read traffic/expiry info."
+    },
+    {
+      "name": "Admins, Resellers & Custom Protocols",
+      "description": "vpn-ui multi-admin management, reseller balances and the custom-protocol registry. Admin and reseller mutation routes require a super-admin session; <code>/admins/current</code> is available to every logged-in panel user."
     },
     {
       "name": "WebSocket",
@@ -19340,6 +19428,596 @@
           },
           "500": {
             "description": "Subscription generation failed."
+          }
+        }
+      }
+    },
+    "/panel/api/admins": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "List panel admins, excluding resellers.",
+        "operationId": "get_panel_api_admins",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/current": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Return the logged-in user’s profile, role and permission slugs.",
+        "operationId": "get_panel_api_admins_current",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/get/{id}": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Return one admin with permissions and inbound grants.",
+        "operationId": "get_panel_api_admins_get_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/add": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Create an admin with username, password, permissions and inbound grants.",
+        "operationId": "post_panel_api_admins_add",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/update/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Update an admin. An empty password keeps the existing one.",
+        "operationId": "post_panel_api_admins_update_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/del/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Delete an admin. The last super admin cannot be deleted.",
+        "operationId": "post_panel_api_admins_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/admins/inbounds/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Replace the exact set of inbounds an admin may see.",
+        "operationId": "post_panel_api_admins_inbounds_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Admin user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "List reseller accounts with balances and owned-account counts.",
+        "operationId": "get_panel_api_resellers",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers/get/{id}": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Return one reseller profile.",
+        "operationId": "get_panel_api_resellers_get_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Reseller user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers/add": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Create a reseller user and profile.",
+        "operationId": "post_panel_api_resellers_add",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers/update/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Update a reseller user and profile levers.",
+        "operationId": "post_panel_api_resellers_update_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Reseller user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers/del/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Delete a reseller that owns no accounts.",
+        "operationId": "post_panel_api_resellers_del_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Reseller user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/resellers/allowance/{id}": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Set a reseller’s traffic allowance or unlimited flag.",
+        "operationId": "post_panel_api_resellers_allowance_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Reseller user id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/protocols": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "List the custom vpn-ui protocol registry and readiness flags.",
+        "operationId": "get_panel_api_protocols",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/protocols/{slug}": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Return one custom protocol definition.",
+        "operationId": "get_panel_api_protocols_slug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Protocol slug, e.g. gre.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/protocols/{slug}/validate": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Validate an inbound settings object for a custom protocol.",
+        "operationId": "post_panel_api_protocols_slug_validate",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Protocol slug, e.g. gre.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
           }
         }
       }
