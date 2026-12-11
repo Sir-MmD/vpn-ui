@@ -20,7 +20,10 @@ phase can land and be tested independently.
 - Phase 8c: done (certificate-generation API and OpenVPN inbound form).
 - Phase 8d: pending (privileged live daemon/traffic test; dynamic K>=2 leases
   and external-proxy editor).
-- Phases 9–14: pending.
+- Phase 9a: done (OpenConnect settings, self-signed cert, ocserv/radcli config
+  generation and occtl control surface; tests).
+- Phase 9b: pending (local/RADIUS auth, daemon lifecycle, nft, UI).
+- Phases 10–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
 
