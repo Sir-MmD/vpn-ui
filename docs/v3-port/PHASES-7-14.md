@@ -62,8 +62,13 @@ phase can land and be tested independently.
   NaiveProxy inbounds served by the embedded patched core, consumed by a real
   Xray client through SOCKS; panel SSH inbound authenticated, forwarded via
   direct-tcpip through Xray SOCKS, and returned a live HTTP 200).
-- Phase 14b: pending (privileged daemon tests for OpenVPN/OpenConnect/SSTP/
-  PPTP/L2TP/IKEv2 and kernel data planes).
+- Phase 14b: in progress. OpenConnect now authenticates against the panel's
+  local SHA-512 ocpasswd and establishes a real DTLS tunnel (`10.4.9.237`),
+  live-verified in a privileged container. Fixed along the way: inet-family
+  TPROXY syntax (`tproxy ip to`), concurrent bundle extraction, ocserv's
+  `user:group:hash` credential format, static libxcrypt, and reachable mirrors
+  for the OpenVPN/sstp-client/vpnc-script sources. SSTP/PPTP/L2TP/IKEv2 live
+  traffic tests still pending.
 - Phase 12a: done (SSL/ACME core: versioned store, profiles, ledger,
   preflight, acme.sh driver, renew/assign/rollback, panel certs; 211 tests).
 - Phase 12b: pending (HTTP API, settings UI, acme.sh installer/renewal job and
