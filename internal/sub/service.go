@@ -864,7 +864,7 @@ func (s *SubService) loadInboundsBySubId(subId string) ([]*model.Inbound, error)
 		JOIN client_inbounds ON client_inbounds.inbound_id = inbounds.id
 		JOIN clients ON clients.id = client_inbounds.client_id
 		WHERE
-			inbounds.protocol in ('vmess','vless','trojan','shadowsocks','hysteria','wireguard','amneziawg','mtproto','tuic','masque')
+			inbounds.protocol in ('vmess','vless','trojan','shadowsocks','hysteria','wireguard','amneziawg','mtproto','tuic','masque','anytls','naive')
 			AND clients.sub_id = ? AND inbounds.enable = ?
 	)`, subId, true).Order("sub_sort_index ASC").Order("id ASC")
 	if cached {
@@ -1043,6 +1043,10 @@ func (s *SubService) GetLink(inbound *model.Inbound, email string) string {
 		return s.genAmneziaWGLink(inbound, email)
 	case "tuic":
 		return s.genTuicLink(inbound, email)
+	case "anytls":
+		return s.genAnytlsLink(inbound, email)
+	case "naive":
+		return s.genNaiveLink(inbound, email)
 	}
 	return ""
 }
@@ -1475,6 +1479,79 @@ func (s *SubService) genVlessLink(inbound *model.Inbound, email string) string {
 
 	link := fmt.Sprintf("vless://%s@%s", encodeLinkUserinfo(uuid), joinHostPort(address, port))
 	return buildLinkWithParams(link, params, s.genRemark(inbound, email, "", streamNetwork))
+}
+
+// genAnytlsLink emits the anytls:// URI sing-box, mihomo and NekoBox import.
+// AnyTLS rides Xray's ordinary transport layer, so its query parameters are the
+// same ones the trojan link emits, minus flow.
+func (s *SubService) genAnytlsLink(inbound *model.Inbound, email string) string {
+	if inbound.Protocol != model.AnyTLS {
+		return ""
+	}
+	client, ok := s.clientForLink(inbound, email)
+	if !ok {
+		return ""
+	}
+	address := s.resolveInboundAddress(inbound)
+	stream := unmarshalStreamSettings(inbound.StreamSettings)
+	streamNetwork, _ := stream["network"].(string)
+	params := map[string]string{"type": streamNetwork}
+	applyShareNetworkParams(stream, streamNetwork, params)
+	if finalmask, ok := stream["finalmask"].(map[string]any); ok {
+		applyFinalMaskParams(finalmask, params)
+	}
+	security, _ := stream["security"].(string)
+	switch security {
+	case "tls":
+		applyShareTLSParams(stream, params)
+	case "reality":
+		applyShareRealityParams(stream, params, subKey(client))
+	default:
+		params["security"] = "none"
+	}
+	password := encodeUserinfo(client.Password)
+	if externalProxies, _ := stream["externalProxy"].([]any); len(externalProxies) > 0 {
+		return s.buildExternalProxyURLLinks(externalProxies, params, security,
+			func(_ map[string]any, dest string, port int) string {
+				return fmt.Sprintf("anytls://%s@%s", password, joinHostPort(dest, port))
+			},
+			func(ep map[string]any) string {
+				return s.endpointRemark(inbound, email, ep, streamNetwork)
+			})
+	}
+	link := fmt.Sprintf("anytls://%s@%s", password, joinHostPort(address, inbound.Port))
+	return buildLinkWithParams(link, params, s.genRemark(inbound, email, "", streamNetwork))
+}
+
+// genNaiveLink emits the naive+https:// (or naive+quic://) string naiveproxy
+// accepts, with the Basic username falling back to the account email.
+func (s *SubService) genNaiveLink(inbound *model.Inbound, email string) string {
+	if inbound.Protocol != model.Naive {
+		return ""
+	}
+	client, ok := s.clientForLink(inbound, email)
+	if !ok {
+		return ""
+	}
+	address := s.resolveInboundAddress(inbound)
+	stream := unmarshalStreamSettings(inbound.StreamSettings)
+	var settings map[string]any
+	_ = json.Unmarshal([]byte(inbound.Settings), &settings)
+	scheme := "naive+https"
+	if network, _ := settings["network"].(string); strings.TrimSpace(network) == "udp" {
+		scheme = "naive+quic"
+	}
+	username := strings.TrimSpace(client.NaiveUsername)
+	if username == "" {
+		username = client.Email
+	}
+	params := map[string]string{}
+	if security, _ := stream["security"].(string); security == "tls" {
+		applyShareTLSParams(stream, params)
+	}
+	userinfo := url.UserPassword(username, client.Password).String()
+	link := fmt.Sprintf("%s://%s@%s", scheme, userinfo, joinHostPort(address, inbound.Port))
+	return buildLinkWithParams(link, params, s.genRemark(inbound, email, "", ""))
 }
 
 func (s *SubService) genTrojanLink(inbound *model.Inbound, email string) string {

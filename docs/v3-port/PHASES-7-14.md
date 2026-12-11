@@ -51,8 +51,9 @@ phase can land and be tested independently.
   patched Sir-MmD fork, embedded it in corebundle, and added panel account
   projection, validation, forms and links; both configs validate against the
   real core).
-- Phase 11c: pending (privileged end-to-end AnyTLS/Naive client traffic test
-  and signed release builds for arm64).
+- Phase 11c: subscriptions done (anytls:// and naive+https/quic:// links with
+  transport, TLS/REALITY and external-proxy fan-out). Privileged end-to-end
+  client traffic tests and signed arm64 release builds remain.
 - Phases 12–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
