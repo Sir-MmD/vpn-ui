@@ -240,6 +240,9 @@ func ensureAccelBundle() {
 
 // GenerateAllConfigs regenerates every SSTP config, cert file and credential file.
 func (s *SstpService) GenerateAllConfigs() error {
+	// An inbound created after panel startup has not run InitSstp, so extract the
+	// relocatable accel-ppp tree here too; this runs from the reconcile job.
+	ensureAccelBundle()
 	inbounds, err := s.GetSstpInbounds()
 	if err != nil {
 		return err
