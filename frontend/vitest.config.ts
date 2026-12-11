@@ -18,6 +18,9 @@ export default defineConfig({
     globals: false,
     // Keep jsdom-heavy form tests within the memory budget of local and CI runners.
     maxWorkers: 2,
+    // jsdom-heavy form tests can take >5s on a loaded/disk-cold runner even though
+    // they pass in isolation; the default 5s timeout was flaking the full suite.
+    testTimeout: 20000,
     projects: [
       {
         extends: true,
