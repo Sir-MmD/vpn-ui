@@ -28,6 +28,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/sub"
 	"github.com/mhsanaei/3x-ui/v3/internal/tunnelmonitor"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/sys"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
 	"github.com/mhsanaei/3x-ui/v3/internal/web"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
@@ -160,6 +161,10 @@ func runWebServer() {
 	}
 
 	extractBundledCores()
+
+	// GRE is daemon-less; bring its netdevs/nft path up in the background so a
+	// slow sysctl/nft call cannot delay the panel listener.
+	go vpngre.Init()
 
 	server := web.NewServer(sub.NewLinkProvider())
 	global.SetWebServer(server)

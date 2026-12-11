@@ -3365,6 +3365,12 @@ export const sections: readonly Section[] = [
         params: [{ name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug, e.g. gre.' }],
       },
       {
+        method: 'GET',
+        path: '/panel/api/protocols/:slug/status',
+        summary: 'Return runtime status for a custom protocol (GRE only, for now).',
+        params: [{ name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug, e.g. gre.' }],
+      },
+      {
         method: 'POST',
         path: '/panel/api/protocols/:slug/validate',
         summary: 'Validate an inbound settings object for a custom protocol.',

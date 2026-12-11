@@ -132,6 +132,7 @@ func init() {
 	Register(Definition{
 		Protocol: model.GRE, Name: "GRE", Description: "Site-to-site GRE tunnels, optionally over IPsec.",
 		DefaultPort: 0, Inbound: true, Outbound: true, Backend: "kernel", NeedsRoot: true,
+		Ready:            true,
 		ValidateSettings: validateGRE,
 	})
 	Register(Definition{

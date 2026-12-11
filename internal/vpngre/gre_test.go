@@ -77,6 +77,17 @@ func TestGreMtuDefaults(t *testing.T) {
 	}
 }
 
+func TestGreDokodemoConfig(t *testing.T) {
+	svc := &GreService{}
+	cfg := svc.GetDokodemoConfig(&model.Inbound{Id: 7, Tag: "gre-site"})
+	if cfg == nil {
+		t.Fatal("nil dokodemo config")
+	}
+	if cfg.Port != 12307 || cfg.Tag != "gre-site" || cfg.Protocol != "dokodemo-door" {
+		t.Fatalf("config = %+v", cfg)
+	}
+}
+
 func TestGreOwnershipFailsClosed(t *testing.T) {
 	oldPath := ownPath
 	ownPath = t.TempDir() + "/ownership.json"

@@ -21,6 +21,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
@@ -218,6 +219,14 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 			continue
 		}
 		if inbound.Protocol == model.MTProto || inbound.Protocol == model.AmneziaWG || inbound.Protocol == model.TUIC {
+			continue
+		}
+		// GRE is served by the kernel ip_gre netdev; the panel only adds the
+		// paired dokodemo-door bridge that TPROXY redirects the inner traffic to.
+		if inbound.Protocol == model.GRE {
+			if cfg := vpngre.DokodemoConfig(inbound); cfg != nil {
+				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
+			}
 			continue
 		}
 		// vpn-ui custom protocols are served by their own handler/daemon, not by

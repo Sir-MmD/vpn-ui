@@ -19981,6 +19981,47 @@
         }
       }
     },
+    "/panel/api/protocols/{slug}/status": {
+      "get": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Return runtime status for a custom protocol (GRE only, for now).",
+        "operationId": "get_panel_api_protocols_slug_status",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Protocol slug, e.g. gre.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/protocols/{slug}/validate": {
       "post": {
         "tags": [

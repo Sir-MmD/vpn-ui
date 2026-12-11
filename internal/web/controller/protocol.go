@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 
 	"github.com/gin-gonic/gin"
@@ -22,6 +23,7 @@ func NewProtocolController(g *gin.RouterGroup) *ProtocolController {
 func (a *ProtocolController) initRouter(g *gin.RouterGroup) {
 	g.GET("", a.list)
 	g.GET("/:slug", a.get)
+	g.GET("/:slug/status", a.status)
 	g.POST("/:slug/validate", a.validate)
 }
 
@@ -36,6 +38,14 @@ func (a *ProtocolController) get(c *gin.Context) {
 		return
 	}
 	jsonObj(c, def, nil)
+}
+
+func (a *ProtocolController) status(c *gin.Context) {
+	if model.Protocol(c.Param("slug")) != model.GRE {
+		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
+		return
+	}
+	jsonObj(c, vpngre.RuntimeStatus(), nil)
 }
 
 // validate lets the inbound form check settings before a save. It accepts either

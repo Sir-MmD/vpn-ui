@@ -1412,123 +1412,127 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 	}
 	inbound.Tag = tag
 
-	normalizeLegacyClientSettings(inbound)
-	clients, err := s.GetClients(inbound)
-	if err != nil {
-		return inbound, false, err
-	}
-	if err := validateClientsRenewal(clients); err != nil {
-		return inbound, false, err
-	}
-	if err := validateClientsKeepAlive(inbound.Protocol, clients); err != nil {
-		return inbound, false, err
-	}
-	// The names the client API refuses; a master's push may carry a legacy one.
-	if !s.FromNodeSync {
-		if err := validateClientsNames(clients); err != nil {
+	customProtocol := vpnproto.IsCustom(inbound.Protocol)
+	var clients []model.Client
+	if !customProtocol {
+		normalizeLegacyClientSettings(inbound)
+		clients, err = s.GetClients(inbound)
+		if err != nil {
 			return inbound, false, err
 		}
-	}
-	for _, traffic := range inbound.ClientStats {
-		if err := validateClientRenewal(model.Client{Reset: traffic.Reset, ResetDay: traffic.ResetDay, ResetWeekday: traffic.ResetWeekday}); err != nil {
+		if err := validateClientsRenewal(clients); err != nil {
 			return inbound, false, err
 		}
-	}
-	existEmail, err := s.clientService.checkEmailsExistForClients(s, clients)
-	if err != nil {
-		return inbound, false, err
-	}
-	if existEmail != "" {
-		return inbound, false, common.NewError("Duplicate email:", existEmail)
-	}
-
-	if inbound.DisableFlow {
-		if stripped, changed := stripClientFlows(inbound.Settings); changed {
-			inbound.Settings = stripped
+		if err := validateClientsKeepAlive(inbound.Protocol, clients); err != nil {
+			return inbound, false, err
 		}
-		for i := range clients {
-			clients[i].Flow = ""
-		}
-	}
-
-	// Ensure created_at and updated_at on clients in settings
-	if len(clients) > 0 {
-		var settings map[string]any
-		if err2 := json.Unmarshal([]byte(inbound.Settings), &settings); err2 == nil && settings != nil {
-			now := time.Now().Unix() * 1000
-			updatedClients := make([]model.Client, 0, len(clients))
-			for _, c := range clients {
-				if c.CreatedAt == 0 {
-					c.CreatedAt = now
-				}
-				c.UpdatedAt = now
-				updatedClients = append(updatedClients, c)
-			}
-			settings["clients"] = updatedClients
-			if bs, err3 := json.MarshalIndent(settings, "", "  "); err3 == nil {
-				inbound.Settings = string(bs)
-			} else {
-				logger.Debug("Unable to marshal inbound settings with timestamps:", err3)
-			}
-		} else if err2 != nil {
-			logger.Debug("Unable to parse inbound settings for timestamps:", err2)
-		}
-	}
-
-	// Defensively fix any Shadowsocks-2022 client PSK whose length doesn't match
-	// the inbound method (e.g. an API caller supplied a wrong-size key).
-	if normalized, changed := normalizeShadowsocksClientKeys(inbound.Settings); changed {
-		inbound.Settings = normalized
-	}
-
-	// Secure client ID
-	for _, client := range clients {
-		switch inbound.Protocol {
-		case "trojan", "masque":
-			if client.Password == "" {
-				return inbound, false, common.NewError("empty client ID")
-			}
-		case "shadowsocks":
-			if client.Email == "" {
-				return inbound, false, common.NewError("empty client ID")
-			}
-		case "hysteria":
-			if client.Auth == "" {
-				return inbound, false, common.NewError("empty client ID")
-			}
-		case "wireguard", "amneziawg":
-			if client.PublicKey == "" {
-				return inbound, false, common.NewError("wireguard client requires a key")
-			}
-			if _, err := normalizeWireguardAllowedIPs(client.AllowedIPs); err != nil {
+		// The names the client API refuses; a master's push may carry a legacy one.
+		if !s.FromNodeSync {
+			if err := validateClientsNames(clients); err != nil {
 				return inbound, false, err
 			}
-		case "mtproto":
-			if client.Secret == "" {
-				return inbound, false, common.NewError("mtproto client requires a secret")
-			}
-			if client.AdTag != "" && !model.ValidMtprotoAdTag(client.AdTag) {
-				return inbound, false, common.NewError("mtproto client ad tag must be 32 hex characters")
-			}
-		case "tuic":
-			if client.ID == "" {
-				return inbound, false, common.NewError("empty client ID")
-			}
-			if client.Password == "" {
-				return inbound, false, common.NewError("tuic client requires a password")
-			}
-			if client.Email == "" {
-				return inbound, false, common.NewError("empty client email")
-			}
-		default:
-			if client.ID == "" {
-				return inbound, false, common.NewError("empty client ID")
+		}
+		for _, traffic := range inbound.ClientStats {
+			if err := validateClientRenewal(model.Client{Reset: traffic.Reset, ResetDay: traffic.ResetDay, ResetWeekday: traffic.ResetWeekday}); err != nil {
+				return inbound, false, err
 			}
 		}
-	}
+		existEmail, err := s.clientService.checkEmailsExistForClients(s, clients)
+		if err != nil {
+			return inbound, false, err
+		}
+		if existEmail != "" {
+			return inbound, false, common.NewError("Duplicate email:", existEmail)
+		}
 
-	if err := validateTuicClientEmails(inbound.Protocol, clients); err != nil {
-		return inbound, false, err
+		if inbound.DisableFlow {
+			if stripped, changed := stripClientFlows(inbound.Settings); changed {
+				inbound.Settings = stripped
+			}
+			for i := range clients {
+				clients[i].Flow = ""
+			}
+		}
+
+		// Ensure created_at and updated_at on clients in settings
+		if len(clients) > 0 {
+			var settings map[string]any
+			if err2 := json.Unmarshal([]byte(inbound.Settings), &settings); err2 == nil && settings != nil {
+				now := time.Now().Unix() * 1000
+				updatedClients := make([]model.Client, 0, len(clients))
+				for _, c := range clients {
+					if c.CreatedAt == 0 {
+						c.CreatedAt = now
+					}
+					c.UpdatedAt = now
+					updatedClients = append(updatedClients, c)
+				}
+				settings["clients"] = updatedClients
+				if bs, err3 := json.MarshalIndent(settings, "", "  "); err3 == nil {
+					inbound.Settings = string(bs)
+				} else {
+					logger.Debug("Unable to marshal inbound settings with timestamps:", err3)
+				}
+			} else if err2 != nil {
+				logger.Debug("Unable to parse inbound settings for timestamps:", err2)
+			}
+		}
+
+		// Defensively fix any Shadowsocks-2022 client PSK whose length doesn't match
+		// the inbound method (e.g. an API caller supplied a wrong-size key).
+		if normalized, changed := normalizeShadowsocksClientKeys(inbound.Settings); changed {
+			inbound.Settings = normalized
+		}
+
+		// Secure client ID
+		for _, client := range clients {
+			switch inbound.Protocol {
+			case "trojan", "masque":
+				if client.Password == "" {
+					return inbound, false, common.NewError("empty client ID")
+				}
+			case "shadowsocks":
+				if client.Email == "" {
+					return inbound, false, common.NewError("empty client ID")
+				}
+			case "hysteria":
+				if client.Auth == "" {
+					return inbound, false, common.NewError("empty client ID")
+				}
+			case "wireguard", "amneziawg":
+				if client.PublicKey == "" {
+					return inbound, false, common.NewError("wireguard client requires a key")
+				}
+				if _, err := normalizeWireguardAllowedIPs(client.AllowedIPs); err != nil {
+					return inbound, false, err
+				}
+			case "mtproto":
+				if client.Secret == "" {
+					return inbound, false, common.NewError("mtproto client requires a secret")
+				}
+				if client.AdTag != "" && !model.ValidMtprotoAdTag(client.AdTag) {
+					return inbound, false, common.NewError("mtproto client ad tag must be 32 hex characters")
+				}
+			case "tuic":
+				if client.ID == "" {
+					return inbound, false, common.NewError("empty client ID")
+				}
+				if client.Password == "" {
+					return inbound, false, common.NewError("tuic client requires a password")
+				}
+				if client.Email == "" {
+					return inbound, false, common.NewError("empty client email")
+				}
+			default:
+				if client.ID == "" {
+					return inbound, false, common.NewError("empty client ID")
+				}
+			}
+		}
+
+		if err := validateTuicClientEmails(inbound.Protocol, clients); err != nil {
+			return inbound, false, err
+		}
 	}
 
 	needRestart := false
@@ -1609,16 +1613,18 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 				return err
 			}
 		}
-		for _, client := range clients {
-			if statEmails[client.Email] {
-				continue
+		if !customProtocol {
+			for _, client := range clients {
+				if statEmails[client.Email] {
+					continue
+				}
+				if err := s.AddClientStat(tx, inbound.Id, &client); err != nil {
+					return err
+				}
 			}
-			if err := s.AddClientStat(tx, inbound.Id, &client); err != nil {
+			if err := s.clientService.SyncInbound(tx, inbound.Id, clients); err != nil {
 				return err
 			}
-		}
-		if err := s.clientService.SyncInbound(tx, inbound.Id, clients); err != nil {
-			return err
 		}
 		if _, err := database.CreateHostsFromExternalProxy(tx, inbound.Id, inbound.StreamSettings); err != nil {
 			return err
@@ -2074,6 +2080,7 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	if err := validateCustomProtocolSettings(inbound); err != nil {
 		return inbound, false, err
 	}
+	customProtocol := vpnproto.IsCustom(inbound.Protocol)
 	legacyShareAddr := legacyMtprotoShareAddr(inbound)
 	inbound.TrafficResetDay = normalizeTrafficResetDay(inbound.TrafficResetDay)
 	// Normalize streamSettings based on protocol
@@ -2183,7 +2190,7 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 		// The form posts back the clients and enable it loaded; both have their
 		// own endpoints, so only a master's push may change them here.
 		if !s.FromNodeSync {
-			if storedOK && fieldsOK && fields != nil && keepStoredClients(fields, storedFields) {
+			if storedOK && fieldsOK && fields != nil && !customProtocol && keepStoredClients(fields, storedFields) {
 				kept, err := encodeSettings(fields)
 				if err != nil {
 					return err
@@ -2192,21 +2199,24 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 			}
 			inbound.Enable = stored.Enable
 		}
-		newClients, err := ParseInboundSettingsClients(inbound.Settings)
-		if err != nil {
-			return err
-		}
-		storedClients, err := ParseInboundSettingsClients(stored.Settings)
-		if err != nil {
-			return err
-		}
-		// On the clients actually saved: a protocol switch keeps the stored ones.
-		var sameProtocolClients []model.Client
-		if inbound.Protocol == stored.Protocol {
-			sameProtocolClients = storedClients
-		}
-		if err := validateUpdatedInboundClients(inbound.Protocol, newClients, sameProtocolClients); err != nil {
-			return err
+		var newClients, storedClients []model.Client
+		if !customProtocol {
+			newClients, err = ParseInboundSettingsClients(inbound.Settings)
+			if err != nil {
+				return err
+			}
+			storedClients, err = ParseInboundSettingsClients(stored.Settings)
+			if err != nil {
+				return err
+			}
+			// On the clients actually saved: a protocol switch keeps the stored ones.
+			var sameProtocolClients []model.Client
+			if inbound.Protocol == stored.Protocol {
+				sameProtocolClients = storedClients
+			}
+			if err := validateUpdatedInboundClients(inbound.Protocol, newClients, sameProtocolClients); err != nil {
+				return err
+			}
 		}
 		if err := validateVlessManagedFallbacks(tx, inbound); err != nil {
 			return err
@@ -2218,14 +2228,16 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 		if conflict != nil {
 			return common.NewError(conflict.String())
 		}
-		if err := s.updateClientTraffics(tx, inbound.Id, storedClients, newClients); err != nil {
-			return err
+		if !customProtocol {
+			if err := s.updateClientTraffics(tx, inbound.Id, storedClients, newClients); err != nil {
+				return err
+			}
 		}
 		if err := database.SyncHostsFromExternalProxy(tx, inbound.Id, running.StreamSettings, inbound.StreamSettings); err != nil {
 			return err
 		}
 
-		if clients, ok := fields["clients"].([]any); ok {
+		if clients, ok := fields["clients"].([]any); ok && !customProtocol {
 			// After a form save both lists are the same objects: nothing may read
 			// storedFields once the steps below start writing.
 			storedList, _ := storedFields["clients"].([]any)
@@ -2400,8 +2412,10 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 				needRestart = true
 			}
 		}
-		if err := s.clientService.SyncInbound(tx, oldInbound.Id, newClients); err != nil {
-			return err
+		if !customProtocol {
+			if err := s.clientService.SyncInbound(tx, oldInbound.Id, newClients); err != nil {
+				return err
+			}
 		}
 		if oldInbound.NodeID != nil {
 			if err := (&NodeService{}).MarkNodeDirtyTx(tx, *oldInbound.NodeID); err != nil {
