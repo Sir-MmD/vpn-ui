@@ -11,6 +11,7 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
+import type { L2tpInboundSettings } from '@/schemas/protocols/inbound/l2tp';
 import type { PptpInboundSettings } from '@/schemas/protocols/inbound/pptp';
 import type { SstpInboundSettings } from '@/schemas/protocols/inbound/sstp';
 import type { OpenVpnInboundSettings } from '@/schemas/protocols/inbound/openvpn';
@@ -395,7 +396,25 @@ export type AnyInboundSettings =
   | OpenVpnInboundSettings
   | OpenConnectInboundSettings
   | SstpInboundSettings
-  | PptpInboundSettings;
+  | PptpInboundSettings
+  | L2tpInboundSettings;
+
+export function createDefaultL2tpInboundSettings(): L2tpInboundSettings {
+  return {
+    ipsecEnable: true,
+    ipsecPsk: '',
+    allowRaw: false,
+    dns1: '8.8.8.8',
+    dns2: '8.8.4.4',
+    mtu: 0,
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultPptpInboundSettings(): PptpInboundSettings {
   return {
@@ -542,6 +561,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultSstpInboundSettings();
     case 'pptp':
       return createDefaultPptpInboundSettings();
+    case 'l2tp':
+      return createDefaultL2tpInboundSettings();
     default:
       return null;
   }

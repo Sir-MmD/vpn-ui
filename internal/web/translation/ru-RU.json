@@ -901,6 +901,11 @@
         "certPath": "Certificate path",
         "keyPath": "Key path",
         "certificate": "Server certificate (PEM)"
+      },
+      "l2tp": {
+        "ipsecEnable": "IPsec",
+        "ipsecPsk": "IPsec pre-shared key",
+        "allowRaw": "Allow raw L2TP"
       }
     },
     "clients": {

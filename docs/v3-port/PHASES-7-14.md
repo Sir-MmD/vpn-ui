@@ -35,8 +35,11 @@ phase can land and be tested independently.
   and "accept" eviction strategy).
 - Phase 10a: done (PPTP: shared pptpd config/options, local chap-secrets auth,
   daemon supervision, nft/TPROXY, Xray bridge, client projection, status and UI).
-- Phase 10b: pending (L2TP/PPTP IPsec pairing, multi-device User Limit and
-  RADIUS accounting).
+- Phase 10b: done (L2TP: xl2tpd, local PPP auth through a shared
+  chap-secrets writer, libreswan IPsec config/lifecycle, raw-L2TP nft filter,
+  Xray bridge, client projection, status and UI).
+- Phase 10c: pending (IKEv2 and the shared charon manager; per-listen PSKs;
+  multi-device User Limit and RADIUS accounting).
 - Phases 11–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE

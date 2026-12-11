@@ -22,6 +22,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnl2tp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
@@ -253,6 +254,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		}
 		if inbound.Protocol == model.PPTP {
 			if cfg := vpnpptp.DokodemoConfig(inbound); cfg != nil {
+				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
+			}
+			continue
+		}
+		if inbound.Protocol == model.L2TP {
+			if cfg := vpnl2tp.DokodemoConfig(inbound); cfg != nil {
 				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
 			}
 			continue

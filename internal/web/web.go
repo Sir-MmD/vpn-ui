@@ -314,6 +314,7 @@ const (
 	cadenceOpenConnect   = "@every 10s"
 	cadenceSSTP          = "@every 10s"
 	cadencePPTP          = "@every 10s"
+	cadenceL2TP          = "@every 10s"
 	cadenceClientIPScan  = "@every 10s"
 	cadenceNodeHeartbeat = "@every 5s"
 	cadenceNodeTraffic   = "@every 5s"
@@ -387,6 +388,10 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	pptpJob := job.NewPptpJob()
 	_, _ = s.cron.AddJob(cadencePPTP, pptpJob)
 	go pptpJob.Run()
+
+	l2tpJob := job.NewL2tpJob()
+	_, _ = s.cron.AddJob(cadenceL2TP, l2tpJob)
+	go l2tpJob.Run()
 
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())
