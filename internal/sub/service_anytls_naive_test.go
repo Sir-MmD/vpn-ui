@@ -1,10 +1,12 @@
 package sub
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
 )
 
 func TestGenAnytlsLink(t *testing.T) {
@@ -43,5 +45,25 @@ func TestGenNaiveLinkExplicitUsernameAndQUIC(t *testing.T) {
 	got := (&SubService{}).genNaiveLink(in, "a@example.com")
 	if !strings.HasPrefix(got, "naive+quic://ivy:pw@203.0.113.7:443") {
 		t.Fatalf("link = %q", got)
+	}
+}
+
+func TestGenNaiveJSONOutbound(t *testing.T) {
+	in := &model.Inbound{
+		Protocol: model.Naive, Port: 443, Listen: "203.0.113.8",
+		Settings: `{"network":"tcp,udp"}`,
+	}
+	client := model.Client{Email: "a@example.com", Password: "pw", NaiveUsername: "ivy"}
+	raw := (&SubJsonService{}).genNaive(in, json_util.RawMessage(`{"network":"tcp","security":"tls"}`), client)
+	var out map[string]any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if out["protocol"] != "naive" {
+		t.Fatalf("protocol = %v", out["protocol"])
+	}
+	settings, _ := out["settings"].(map[string]any)
+	if settings["address"] != "203.0.113.8" || settings["username"] != "ivy" || settings["password"] != "pw" || settings["network"] != "tcp,udp" {
+		t.Fatalf("settings = %v", settings)
 	}
 }

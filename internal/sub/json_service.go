@@ -826,8 +826,10 @@ func (s *SubJsonService) getConfig(subReq *SubService, inbound *model.Inbound, c
 				vc.Flow = ""
 			}
 			newOutbounds = append(newOutbounds, s.genVless(subReq, inbound, streamSettings, vc, jsonMux(mux, hostMux)))
-		case "trojan", "shadowsocks":
+		case "trojan", "shadowsocks", "anytls":
 			newOutbounds = append(newOutbounds, s.genServer(subReq, inbound, streamSettings, client, jsonMux(mux, hostMux)))
+		case "naive":
+			newOutbounds = append(newOutbounds, s.genNaive(inbound, streamSettings, client))
 		case "hysteria":
 			newOutbounds = append(newOutbounds, s.genHy(subReq, inbound, newStream, client, jsonMux(mux, hostMux)))
 		case "masque":
@@ -1134,6 +1136,43 @@ func (s *SubJsonService) genServer(subReq *SubService, inbound *model.Inbound, s
 
 	result, _ := json.MarshalIndent(outbound, "", "  ")
 	return result
+}
+
+// genNaive renders a sing-box/xray naive outbound. Unlike trojan it carries
+// top-level address/username/password fields, not a servers array.
+func (s *SubJsonService) genNaive(inbound *model.Inbound, streamSettings json_util.RawMessage, client model.Client) json_util.RawMessage {
+	network := "tcp"
+	if settings, ok := inboundSettingsMap(inbound.Settings); ok {
+		if v, _ := settings["network"].(string); strings.TrimSpace(v) != "" {
+			network = v
+		}
+	}
+	username := strings.TrimSpace(client.NaiveUsername)
+	if username == "" {
+		username = client.Email
+	}
+	outbound := Outbound{
+		Protocol:       string(inbound.Protocol),
+		Tag:            "proxy",
+		StreamSettings: streamSettings,
+		Settings: map[string]any{
+			"address":  inbound.Listen,
+			"port":     inbound.Port,
+			"username": username,
+			"password": client.Password,
+			"network":  network,
+		},
+	}
+	result, _ := json.MarshalIndent(outbound, "", "  ")
+	return result
+}
+
+func inboundSettingsMap(raw string) (map[string]any, bool) {
+	var out map[string]any
+	if json.Unmarshal([]byte(raw), &out) != nil || out == nil {
+		return nil, false
+	}
+	return out, true
 }
 
 func (s *SubJsonService) genHy(subReq *SubService, inbound *model.Inbound, newStream map[string]any, client model.Client, mux string) json_util.RawMessage {
