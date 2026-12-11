@@ -90,7 +90,7 @@ func TestSSLProfileRootsAreDistinct(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if prev, ok := seen[root]; ok && prev != name && !(prev == "" && name == "default") {
+		if prev, ok := seen[root]; ok && prev != name && (prev != "" || name != "default") {
 			t.Errorf("profiles %q and %q share the store %q", prev, name, root)
 		}
 		seen[root] = name

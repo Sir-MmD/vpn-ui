@@ -1,6 +1,7 @@
 package ssl
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -595,8 +596,10 @@ func sslCheckExisting(req SSLPreflightRequest, active *SSLCertInfo, now time.Tim
 // good issuance, so an unexplained mismatch warns and names both addresses.
 func sslCheckReachability(ids []string, challenge string, deps sslPreflightDeps) []ProvisionStep {
 	if challenge == SSLChallengeCloudflareDNS {
-		return []ProvisionStep{{Name: "identifier points here", OK: true,
-			Msg: "DNS-01 proves control through a TXT record, so the name does not have to resolve to this host."}}
+		return []ProvisionStep{{
+			Name: "identifier points here", OK: true,
+			Msg: "DNS-01 proves control through a TXT record, so the name does not have to resolve to this host.",
+		}}
 	}
 
 	local, _ := deps.localIPs()
@@ -623,8 +626,10 @@ func sslCheckIPIdentifier(id string, ip net.IP, local []net.IP, public string) P
 			id, reason)}
 	}
 	if sslIPBoundLocally(ip, local) {
-		return ProvisionStep{Name: "identifier points here: " + id, OK: true,
-			Msg: fmt.Sprintf("%s is configured on a local interface.", id)}
+		return ProvisionStep{
+			Name: "identifier points here: " + id, OK: true,
+			Msg: fmt.Sprintf("%s is configured on a local interface.", id),
+		}
 	}
 	if public != "" && public == ip.String() {
 		return ProvisionStep{Name: "identifier points here: " + id, OK: true, Warn: true, Msg: fmt.Sprintf(
@@ -847,7 +852,7 @@ func sslWebrootProbe(root, identifier string) sslWebrootProbeResult {
 
 // sslWebrootFetchLocal asks the webserver on this host for the probe file.
 func sslWebrootFetchLocal(identifier, token, body string) (bool, string) {
-	req, err := http.NewRequest(http.MethodGet, "http://127.0.0.1/.well-known/acme-challenge/"+token, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "http://127.0.0.1/.well-known/acme-challenge/"+token, nil)
 	if err != nil {
 		return false, err.Error()
 	}
@@ -911,8 +916,10 @@ func sslCheckClock(active *SSLCertInfo, ledger *SSLLedger, deps sslPreflightDeps
 		}
 	}
 	if synced, determinable := deps.ntpSynced(); determinable && !synced {
-		return ProvisionStep{Name: "clock", OK: true, Warn: true,
-			Msg: "This host's clock is not synchronised to a time source. Clock skew makes Let's Encrypt reject the request signature, and the error it returns talks about the account key rather than the time. Enable NTP."}
+		return ProvisionStep{
+			Name: "clock", OK: true, Warn: true,
+			Msg: "This host's clock is not synchronised to a time source. Clock skew makes Let's Encrypt reject the request signature, and the error it returns talks about the account key rather than the time. Enable NTP.",
+		}
 	}
 	return ProvisionStep{Name: "clock", OK: true, Msg: fmt.Sprintf("Host clock reads %s.", sslFormatTime(now))}
 }
@@ -921,7 +928,7 @@ func sslCheckClock(active *SSLCertInfo, ledger *SSLLedger, deps sslPreflightDeps
 // which is the only answer that is actually true at this instant: asking the
 // kernel for a listener list races with anything about to start one.
 func sslPortFree(port int) error {
-	ln, err := net.Listen("tcp", ":"+strconv.Itoa(port))
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", ":"+strconv.Itoa(port))
 	if err != nil {
 		return err
 	}
@@ -931,7 +938,7 @@ func sslPortFree(port int) error {
 // sslNTPSynced asks systemd-timedated. Returns (synced, determinable), because a
 // host with no timedatectl is not a host with a bad clock.
 func sslNTPSynced() (bool, bool) {
-	out, err := exec.Command("timedatectl", "show", "-p", "NTPSynchronized", "--value").Output()
+	out, err := exec.CommandContext(context.Background(), "timedatectl", "show", "-p", "NTPSynchronized", "--value").Output()
 	if err != nil {
 		return false, false
 	}
@@ -963,7 +970,11 @@ var sslPublicIPv4Services = []string{
 func sslDefaultPublicIP() string {
 	client := &http.Client{Timeout: 3 * time.Second}
 	for _, url := range sslPublicIPv4Services {
-		resp, err := client.Get(url)
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
+		if err != nil {
+			continue
+		}
+		resp, err := client.Do(req)
 		if err != nil {
 			continue
 		}
@@ -1074,7 +1085,7 @@ func sslIPv6UnroutableReason(ip string) string {
 	// ::ffff:1.2.3.4 mapped form, which is an IPv4 address in v6 clothing and not
 	// something the CA accepts as a v6 identifier.
 	for _, r := range ip {
-		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f') || (r >= 'A' && r <= 'F') || r == ':') {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') && (r < 'A' || r > 'F') && r != ':' {
 			return "not a valid IPv6 address"
 		}
 	}

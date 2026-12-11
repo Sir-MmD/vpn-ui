@@ -110,8 +110,10 @@ func ApplySSLConsumers(certPath string, opts SSLFanOutOptions, emit func(Provisi
 			}
 			// TODO(phase 12b): restart the protocol service through its owning
 			// package. Until then, say so instead of pretending it was applied.
-			emit(ProvisionStep{Name: c.Label, OK: true, Warn: true,
-				Msg: "Not applied: the consumer fan-out for this protocol is not wired in this build yet."})
+			emit(ProvisionStep{
+				Name: c.Label, OK: true, Warn: true,
+				Msg: "Not applied: the consumer fan-out for this protocol is not wired in this build yet.",
+			})
 		}
 	}
 	if len(deferred) > 0 {

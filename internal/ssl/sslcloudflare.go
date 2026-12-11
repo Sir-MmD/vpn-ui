@@ -1,6 +1,7 @@
 package ssl
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -49,7 +50,7 @@ func (e *sslCloudflareEnvelope) firstError(status string) string {
 // sslCloudflareGet performs an authenticated GET against path (relative to the
 // API root) and returns the decoded envelope.
 func sslCloudflareGet(token, path string) (*sslCloudflareEnvelope, error) {
-	req, err := http.NewRequest(http.MethodGet, sslCloudflareAPI+path, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, sslCloudflareAPI+path, nil)
 	if err != nil {
 		return nil, err
 	}

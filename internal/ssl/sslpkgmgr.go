@@ -1,6 +1,7 @@
 package ssl
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -37,9 +38,11 @@ func sslDetectPackageManager() *sslPackageManager {
 			name:    "apt",
 			env:     []string{"DEBIAN_FRONTEND=noninteractive"},
 			refresh: []string{"apt-get", "update"},
-			install: []string{"apt-get", "install", "-y",
+			install: []string{
+				"apt-get", "install", "-y",
 				"-o", "Dpkg::Options::=--force-confold",
-				"-o", "Dpkg::Options::=--force-confdef"},
+				"-o", "Dpkg::Options::=--force-confdef",
+			},
 		}
 	case sslCommandExists("dnf"):
 		return &sslPackageManager{name: "dnf", install: []string{"dnf", "install", "-y"}}
@@ -70,20 +73,20 @@ func sslDetectPackageManager() *sslPackageManager {
 func (pm *sslPackageManager) installPackage(pkg string) (string, error) {
 	var log strings.Builder
 	if len(pm.refresh) > 0 {
-		refresh := exec.Command(pm.refresh[0], pm.refresh[1:]...)
+		refresh := exec.CommandContext(context.Background(), pm.refresh[0], pm.refresh[1:]...)
 		refresh.Env = append(os.Environ(), pm.env...)
 		rout, _ := refresh.CombinedOutput()
 		log.WriteString("$ " + strings.Join(pm.refresh, " ") + "\n")
 		log.Write(rout)
 	}
 	args := append(append([]string{}, pm.install[1:]...), pkg)
-	cmd := exec.Command(pm.install[0], args...)
+	cmd := exec.CommandContext(context.Background(), pm.install[0], args...)
 	cmd.Env = append(os.Environ(), pm.env...)
 	out, err := cmd.CombinedOutput()
 	log.WriteString("\n$ " + pm.install[0] + " " + strings.Join(args, " ") + "\n")
 	log.Write(out)
 	if err != nil {
-		return log.String(), fmt.Errorf("%v: %s", err, sslLastNonEmptyLine(string(out)))
+		return log.String(), fmt.Errorf("%w: %s", err, sslLastNonEmptyLine(string(out)))
 	}
 	return log.String(), nil
 }
@@ -99,6 +102,6 @@ func sslLastNonEmptyLine(s string) string {
 }
 
 func sslSystemctl(args ...string) (string, error) {
-	out, err := exec.Command("systemctl", args...).CombinedOutput()
+	out, err := exec.CommandContext(context.Background(), "systemctl", args...).CombinedOutput()
 	return string(out), err
 }

@@ -111,7 +111,7 @@ var SSLInstallAcmeScript = func(scriptPath string) error {
 	}
 	out, err := exec.Command(self, "install-acme", scriptPath).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("the bundled acme.sh installer is not available in this build; place acme.sh at %s or wire SSLInstallAcmeScript (%v: %s)",
+		return fmt.Errorf("the bundled acme.sh installer is not available in this build; place acme.sh at %s or wire SSLInstallAcmeScript (%w: %s)",
 			scriptPath, err, strings.TrimSpace(string(out)))
 	}
 	return nil

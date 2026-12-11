@@ -1,6 +1,7 @@
 package ssl
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
@@ -254,7 +255,7 @@ func sslLegacyAcmeStateDir(identifiers []string) string {
 // while acme.sh's cron renews into the old path, and whichever the listeners are NOT
 // pointed at is doing nothing but spending rate limit.
 func SSLLegacyRenewalInstalled() bool {
-	out, err := exec.Command("crontab", "-l").Output()
+	out, err := exec.CommandContext(context.Background(), "crontab", "-l").Output()
 	if err != nil {
 		return false
 	}

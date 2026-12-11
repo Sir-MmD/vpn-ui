@@ -547,7 +547,7 @@ func (s *SSLService) run(store *SSLStore, req SSLOperationRequest, emit func(Pro
 	emit(ProvisionStep{Name: "contacting Let's Encrypt", OK: true, Msg: label, Log: sslRedactArgs(args)})
 
 	out, code, runErr := driver.exec(args, env)
-	chain := driver.issuedChainPath(req.SSLIssueRequest.Primary())
+	chain := driver.issuedChainPath(req.Primary())
 
 	// acme.sh's RENEW_SKIP means it decided the certificate is not due and never
 	// contacted the CA. Not a failure, and recording it as one would poison the
@@ -565,9 +565,11 @@ func (s *SSLService) run(store *SSLStore, req SSLOperationRequest, emit func(Pro
 			emit(ProvisionStep{Name: "renew", Msg: msg, Log: strings.TrimSpace(out)})
 			return true, msg
 		}
-		emit(ProvisionStep{Name: "renew", OK: true, Warn: true,
+		emit(ProvisionStep{
+			Name: "renew", OK: true, Warn: true,
 			Msg: "acme.sh reports this certificate is not due for renewal yet, so it did not contact Let's Encrypt. Nothing was spent.",
-			Log: strings.TrimSpace(out)})
+			Log: strings.TrimSpace(out),
+		})
 		return false, "Not due for renewal; nothing was changed."
 	}
 
@@ -602,7 +604,7 @@ func (s *SSLService) runReapply(store *SSLStore, req SSLOperationRequest, emit f
 	// Best-effort: when acme.sh has the material, re-installing picks up anything
 	// its own cron renewed behind our back. When it does not, the active version
 	// is already the truth and only the fan-out is needed.
-	if driver.issuedChainPath(req.SSLIssueRequest.Primary()) != "" {
+	if driver.issuedChainPath(req.Primary()) != "" {
 		if err := s.installStageActivate(store, driver, req, setKey, emit); err != nil {
 			emit(ProvisionStep{Name: "re-apply", OK: true, Warn: true, Msg: "Could not re-install from acme.sh (" + err.Error() + "). Continuing with the certificate already active."})
 		}
