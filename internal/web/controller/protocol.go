@@ -9,6 +9,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 
 	"github.com/gin-gonic/gin"
 )
@@ -61,6 +62,13 @@ func (a *ProtocolController) certificates(c *gin.Context) {
 			return
 		}
 		jsonObj(c, gin.H{"certificate": cert, "key": key}, nil)
+	case model.SSTP:
+		cert, key, err := (&vpnsstp.SstpService{}).GenerateSelfSignedCert("")
+		if err != nil {
+			pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
+			return
+		}
+		jsonObj(c, gin.H{"certificate": cert, "key": key}, nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "certificate generation is not available for this protocol")
 	}
@@ -74,6 +82,8 @@ func (a *ProtocolController) status(c *gin.Context) {
 		jsonObj(c, vpnopenvpn.RuntimeStatus(), nil)
 	case model.OpenConnect:
 		jsonObj(c, vpnopenconnect.RuntimeStatus(), nil)
+	case model.SSTP:
+		jsonObj(c, vpnsstp.RuntimeStatus(), nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
 	}

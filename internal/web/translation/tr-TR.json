@@ -893,6 +893,14 @@
       "openconnect": {
         "certReady": "Server certificate is configured.",
         "certMissing": "Generate a server certificate before creating this inbound."
+      },
+      "sstp": {
+        "certReady": "Server certificate is configured.",
+        "certMissing": "Generate a server certificate before creating this inbound.",
+        "useCertFiles": "Use certificate files",
+        "certPath": "Certificate path",
+        "keyPath": "Key path",
+        "certificate": "Server certificate (PEM)"
       }
     },
     "clients": {

@@ -11,6 +11,7 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
+import type { SstpInboundSettings } from '@/schemas/protocols/inbound/sstp';
 import type { OpenVpnInboundSettings } from '@/schemas/protocols/inbound/openvpn';
 import type { MtprotoClient, MtprotoInboundSettings } from '@/schemas/protocols/inbound/mtproto';
 import type {
@@ -391,7 +392,28 @@ export type AnyInboundSettings =
   | MasqueInboundSettings
   | GreInboundSettings
   | OpenVpnInboundSettings
-  | OpenConnectInboundSettings;
+  | OpenConnectInboundSettings
+  | SstpInboundSettings;
+
+export function createDefaultSstpInboundSettings(): SstpInboundSettings {
+  return {
+    dns1: '8.8.8.8',
+    dns2: '8.8.4.4',
+    mtu: 0,
+    tlsUseFile: false,
+    certificateFile: '',
+    keyFile: '',
+    certificate: '',
+    key: '',
+    caCert: '',
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultOpenConnectInboundSettings(): OpenConnectInboundSettings {
   return {
@@ -500,6 +522,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultOpenVpnInboundSettings();
     case 'openconnect':
       return createDefaultOpenConnectInboundSettings();
+    case 'sstp':
+      return createDefaultSstpInboundSettings();
     default:
       return null;
   }

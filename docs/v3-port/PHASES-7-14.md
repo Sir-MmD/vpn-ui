@@ -27,6 +27,12 @@ phase can land and be tested independently.
 - Phase 9c: done (certificate API and OpenConnect inbound form).
 - Phase 9d: pending (privileged live daemon/traffic test, per-user IP pinning
   and RADIUS accounting).
+- Phase 9e: done (SSTP accel-ppp core: config, TLS cert, local MSCHAPv2
+  chap-secrets auth, per-account named ippools, nft/TPROXY and tests).
+- Phase 9f: done (SSTP daemon supervision, Xray dokodemo bridge, client
+  projection, status/certificate API and inbound form).
+- Phase 9g: pending (privileged accel-pppd live test; RADIUS-backed accounting
+  and "accept" eviction strategy).
 - Phases 10–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
