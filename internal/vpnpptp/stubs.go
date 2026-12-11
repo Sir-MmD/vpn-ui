@@ -168,13 +168,6 @@ func ValidateVpnUsername(username string) error {
 	return nil
 }
 
-func slotOr(slot *int, listIndex int) int {
-	if slot != nil && *slot >= 0 {
-		return *slot
-	}
-	return listIndex
-}
-
 func defaultRange(subnet string) string {
 	return fmt.Sprintf("%s.2-%s.254", subnet, subnet)
 }

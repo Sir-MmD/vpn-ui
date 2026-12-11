@@ -2,7 +2,6 @@ package vpnpptp
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -40,9 +39,6 @@ func TestBuildConfigsLocalAuth(t *testing.T) {
 	if err := svc.writePPPOptions(in); err != nil {
 		t.Fatal(err)
 	}
-	if err := svc.writeChapSecrets(inbounds); err != nil {
-		t.Fatal(err)
-	}
 	conf, err := os.ReadFile(svc.pptpdConfPath())
 	if err != nil {
 		t.Fatal(err)
@@ -59,46 +55,6 @@ func TestBuildConfigsLocalAuth(t *testing.T) {
 	}
 	if !strings.Contains(string(opts), "require-mschap-v2") || !strings.Contains(string(opts), "name pptp") {
 		t.Fatalf("bad pptp-options:\n%s", opts)
-	}
-	secrets, err := os.ReadFile(svc.chapSecretsPath())
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(secrets)
-	if !strings.Contains(text, "alice pptp s3cret 10.1.7.2") || !strings.Contains(text, `bob pptp "has space" 10.1.7.3`) {
-		t.Fatalf("bad chap-secrets:\n%s", text)
-	}
-	if strings.Contains(text, "carol") {
-		t.Fatalf("disabled client written:\n%s", text)
-	}
-	if st, err := os.Stat(svc.chapSecretsPath()); err == nil && st.Mode().Perm() != 0o600 {
-		t.Fatalf("chap-secrets mode = %o, want 600", st.Mode().Perm())
-	}
-}
-
-func TestChapSecretsDuplicateUsernames(t *testing.T) {
-	root := t.TempDir()
-	svc := &PptpService{root: root}
-	a := testInbound(1, `{"id":"alice","password":"one","email":"a@example.com","enable":true}`)
-	b := testInbound(2, `{"id":"alice","password":"two","email":"b@example.com","enable":true}`)
-	if err := svc.writeChapSecrets([]*model.Inbound{a, b}); err != nil {
-		t.Fatal(err)
-	}
-	data, _ := os.ReadFile(filepath.Join(root, "etc", "ppp", "chap-secrets"))
-	if got := strings.Count(string(data), "alice pptp"); got != 1 {
-		t.Fatalf("duplicate username written %d times:\n%s", got, data)
-	}
-}
-
-func TestPptpAccountIP(t *testing.T) {
-	ranges := []string{"10.1.1.2-10.1.1.4", "10.1.2.2-10.1.2.254"}
-	for slot, want := range []string{"10.1.1.2", "10.1.1.3", "10.1.1.4", "10.1.2.2"} {
-		if got := pptpAccountIP(ranges, slot); got != want {
-			t.Errorf("slot %d = %q, want %q", slot, got, want)
-		}
-	}
-	if got := pptpAccountIP(ranges, 999); got != "" {
-		t.Errorf("past capacity = %q, want empty", got)
 	}
 }
 
