@@ -1420,7 +1420,7 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 	}
 	inbound.Tag = tag
 
-	customProtocol := vpnproto.IsCustom(inbound.Protocol)
+	customProtocol := vpnproto.IsCustom(inbound.Protocol) && !vpnproto.IsXrayNative(inbound.Protocol)
 	var clients []model.Client
 	if !customProtocol {
 		normalizeLegacyClientSettings(inbound)
@@ -2112,7 +2112,7 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	if err := validateCustomProtocolSettings(inbound); err != nil {
 		return inbound, false, err
 	}
-	customProtocol := vpnproto.IsCustom(inbound.Protocol)
+	customProtocol := vpnproto.IsCustom(inbound.Protocol) && !vpnproto.IsXrayNative(inbound.Protocol)
 	legacyShareAddr := legacyMtprotoShareAddr(inbound)
 	inbound.TrafficResetDay = normalizeTrafficResetDay(inbound.TrafficResetDay)
 	// Normalize streamSettings based on protocol

@@ -75,13 +75,15 @@ func List() []Definition {
 
 // IsCustom reports whether the slug belongs to the custom protocol registry.
 func IsCustom(protocol model.Protocol) bool {
-	// AnyTLS and NaiveProxy are registered so the panel exposes them, but they
-	// are native Xray inbounds and must follow the normal client/config path.
-	if protocol == model.AnyTLS || protocol == model.Naive {
-		return false
-	}
 	_, ok := registry[protocol]
 	return ok
+}
+
+// IsXrayNative reports whether a registered protocol is nevertheless a native
+// Xray inbound (AnyTLS, NaiveProxy). These follow the ordinary Xray client and
+// config path; only the daemon/kernel protocols use the custom-protocol bypass.
+func IsXrayNative(protocol model.Protocol) bool {
+	return protocol == model.AnyTLS || protocol == model.Naive
 }
 
 // Validate parses an inbound settings JSON object and runs the protocol's
