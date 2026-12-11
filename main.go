@@ -128,7 +128,7 @@ var acmeDnsCfHook []byte
 // SSL manager can install and use them without network access to get.acme.sh.
 func installAcmeScript(args []string) {
 	if len(args) == 0 || args[0] == "" {
-		fmt.Fprintln(os.Stderr, "usage: %s install-acme <path>", config.GetName())
+		fmt.Fprintf(os.Stderr, "usage: %s install-acme <path>\n", config.GetName())
 		os.Exit(1)
 	}
 	if err := backend.WriteFileAtomic(args[0], acmeScript, 0o755); err != nil {
