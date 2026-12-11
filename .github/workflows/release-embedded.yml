@@ -1,0 +1,67 @@
+name: Release vpn-ui (embedded core)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "vpnui-v*.*.*"
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            cc: ""
+          - arch: arm64
+            runner: ubuntu-latest
+            cc: aarch64-linux-gnu-gcc
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Cross compiler
+        if: matrix.cc != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build daemon bundles
+        run: ./build/backend/build.sh ${{ matrix.arch }}
+      - name: Build patched Xray core
+        run: ./build/core/build.sh ${{ matrix.arch }}
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Package
+        env:
+          CC: ${{ matrix.cc }}
+        run: ./scripts/release.sh ${{ matrix.arch }} --skip-core --skip-bundle --skip-frontend
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: x-ui-linux-${{ matrix.arch }}
+          path: |
+            build/release/x-ui-linux-${{ matrix.arch }}.tar.gz
+            build/release/x-ui-linux-${{ matrix.arch }}.tar.gz.sha256
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ github.ref_name }}
+          file: build/release/x-ui-linux-${{ matrix.arch }}.tar.gz*
+          file_glob: true
+          overwrite: true
+          prerelease: true
