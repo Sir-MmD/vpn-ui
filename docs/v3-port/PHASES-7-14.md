@@ -64,7 +64,10 @@ phase can land and be tested independently.
   direct-tcpip through Xray SOCKS, and returned a live HTTP 200).
 - Phase 14b: pending (privileged daemon tests for OpenVPN/OpenConnect/SSTP/
   PPTP/L2TP/IKEv2 and kernel data planes).
-- Phase 12: pending (SSL/ACME manager).
+- Phase 12a: done (SSL/ACME core: versioned store, profiles, ledger,
+  preflight, acme.sh driver, renew/assign/rollback, panel certs; 211 tests).
+- Phase 12b: pending (HTTP API, settings UI, acme.sh installer/renewal job and
+  inbound-backed certificate consumers).
 
 ## Phase 7 — Runtime accounting + GRE
 
