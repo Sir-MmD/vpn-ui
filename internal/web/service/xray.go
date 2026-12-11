@@ -284,7 +284,9 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		// Xray's inbound config. Until a handler is wired in Phase 3 the row must
 		// still be skipped here, or a migrated database would make every Xray
 		// restart fail on an unknown protocol.
-		if vpnproto.IsCustom(inbound.Protocol) {
+		// AnyTLS and NaiveProxy are registered custom definitions only so the
+		// panel exposes them; they are native Xray inbounds, not daemons.
+		if vpnproto.IsCustom(inbound.Protocol) && inbound.Protocol != model.AnyTLS && inbound.Protocol != model.Naive {
 			continue
 		}
 		if err := normalizeVlessFallbacks(inbound); err != nil {

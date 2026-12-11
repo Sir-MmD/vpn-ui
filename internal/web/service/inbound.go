@@ -1495,7 +1495,7 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 		// Secure client ID
 		for _, client := range clients {
 			switch inbound.Protocol {
-			case "trojan", "masque":
+			case "trojan", "masque", "anytls", "naive":
 				if client.Password == "" {
 					return inbound, false, common.NewError("empty client ID")
 				}
