@@ -48,7 +48,8 @@ echo "== ocserv-bundle: arch=$ARCH gnutls=$GNUTLS_VER ocserv=$OCSERV_VER opencon
 
 # --- toolchain + static deps from Alpine ---------------------------------------
 apk add --no-cache \
-    build-base linux-headers pkgconf git wget file xz \
+    build-base linux-headers pkgconf git wget file xz curl ca-certificates \
+    autoconf automake libtool gettext-dev \
     meson ninja samurai gperf \
     nettle-dev nettle-static gmp-dev gmp-static \
     libidn2-static libunistring-static \
@@ -82,6 +83,20 @@ make install >/dev/null
 echo "== gnutls static installed =="
 fi
 
+# --- libxcrypt (static) -------------------------------------------------------
+# musl's crypt() only implements DES, so a static ocserv built without this
+# rejects every modern SHA-512 ocpasswd hash. Build libxcrypt static and link it
+# explicitly; the panel writes $6$ hashes.
+cd /tmp
+curl -fsSL -o libxcrypt.tar.gz "https://github.com/besser82/libxcrypt/archive/refs/tags/v4.4.38.tar.gz"
+tar xf libxcrypt.tar.gz
+cd libxcrypt-4.4.38
+autoreconf -i >/dev/null 2>&1
+./configure --prefix=/usr/local --disable-shared --enable-static >/dev/null
+make -j"$(nproc)" >/dev/null
+make install >/dev/null
+echo "== libxcrypt static installed =="
+
 # --- ocserv (autotools, fully static) ------------------------------------------
 # ocserv 1.3.0 is autotools (NOT meson). RADIUS is auto-enabled when radcli is
 # found (radcli-dev ships libradcli.a + radcli.pc); --without-radius would drop
@@ -112,8 +127,9 @@ export PKG_CONFIG="pkgconf --static"
     --without-libwrap \
     --without-gssapi \
     --disable-seccomp \
-    LDFLAGS="-static -s" \
-    LIBS="-Wl,--start-group -lreadline -lncurses -Wl,--end-group"
+    CPPFLAGS="-I/usr/local/include" \
+    LDFLAGS="-static -s -L/usr/local/lib" \
+    LIBS="-lcrypt -Wl,--start-group -lreadline -lncurses -Wl,--end-group"
 echo "== ocserv ./configure summary =="
 grep -iE "radius|gnutls|seccomp|lz4|talloc|protobuf|pcl|compat" config.log | grep -iE "yes|no|enabled|disabled|found" | head -20 || true
 make -j"$(nproc)"
