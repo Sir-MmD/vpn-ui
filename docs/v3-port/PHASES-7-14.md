@@ -58,7 +58,13 @@ phase can land and be tested independently.
   data, daemon bundle and frontend).
 - Phase 13b: pending (deploy/install/update/uninstall scripts and Docker image
   wiring).
-- Phases 12 and 14: pending.
+- Phase 14a: done (live end-to-end smoke tests: panel-created AnyTLS and
+  NaiveProxy inbounds served by the embedded patched core, consumed by a real
+  Xray client through SOCKS; panel SSH inbound authenticated, forwarded via
+  direct-tcpip through Xray SOCKS, and returned a live HTTP 200).
+- Phase 14b: pending (privileged daemon tests for OpenVPN/OpenConnect/SSTP/
+  PPTP/L2TP/IKEv2 and kernel data planes).
+- Phase 12: pending (SSL/ACME manager).
 
 ## Phase 7 — Runtime accounting + GRE
 
