@@ -50,3 +50,6 @@ internal/corebundle/core/*
 !internal/corebundle/core/.gitkeep
 internal/backend/bin/*
 !internal/backend/bin/.gitkeep
+
+# Release build output
+build/out/
