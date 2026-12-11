@@ -6,6 +6,7 @@ import (
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 
@@ -43,18 +44,26 @@ func (a *ProtocolController) get(c *gin.Context) {
 }
 
 func (a *ProtocolController) certificates(c *gin.Context) {
-	if model.Protocol(c.Param("slug")) != model.OpenVPN {
-		pureJsonMsg(c, http.StatusNotFound, false, "certificate generation is only available for OpenVPN")
-		return
+	switch model.Protocol(c.Param("slug")) {
+	case model.OpenVPN:
+		ca, caKey, cert, key, tc, err := (&vpnopenvpn.OpenVpnService{}).GenerateSelfSignedCA()
+		if err != nil {
+			pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
+			return
+		}
+		jsonObj(c, gin.H{
+			"caCert": ca, "caKey": caKey, "serverCert": cert, "serverKey": key, "tlsCrypt": tc,
+		}, nil)
+	case model.OpenConnect:
+		cert, key, err := (&vpnopenconnect.OcservService{}).GenerateSelfSignedCert("")
+		if err != nil {
+			pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
+			return
+		}
+		jsonObj(c, gin.H{"certificate": cert, "key": key}, nil)
+	default:
+		pureJsonMsg(c, http.StatusNotFound, false, "certificate generation is not available for this protocol")
 	}
-	ca, caKey, cert, key, tc, err := (&vpnopenvpn.OpenVpnService{}).GenerateSelfSignedCA()
-	if err != nil {
-		pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
-		return
-	}
-	jsonObj(c, gin.H{
-		"caCert": ca, "caKey": caKey, "serverCert": cert, "serverKey": key, "tlsCrypt": tc,
-	}, nil)
 }
 
 func (a *ProtocolController) status(c *gin.Context) {
@@ -63,6 +72,8 @@ func (a *ProtocolController) status(c *gin.Context) {
 		jsonObj(c, vpngre.RuntimeStatus(), nil)
 	case model.OpenVPN:
 		jsonObj(c, vpnopenvpn.RuntimeStatus(), nil)
+	case model.OpenConnect:
+		jsonObj(c, vpnopenconnect.RuntimeStatus(), nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
 	}

@@ -71,6 +71,7 @@ import { formatInboundIssue, formatInboundValidation } from './formatValidationE
 import {
   AmneziawgFields,
   GreFields,
+  OpenConnectFields,
   OpenVpnFields,
   HttpFields,
   HysteriaFields,
@@ -914,6 +915,7 @@ export default function InboundFormModal({
 
       {protocol === Protocols.GRE && <GreFields />}
       {protocol === Protocols.OPENVPN && <OpenVpnFields />}
+      {protocol === Protocols.OPENCONNECT && <OpenConnectFields />}
 
       {protocol === Protocols.MASQUE && <MasqueSettingsFields />}
 
@@ -1310,6 +1312,7 @@ export default function InboundFormModal({
                     Protocols.MASQUE,
                     Protocols.GRE,
                     Protocols.OPENVPN,
+                    Protocols.OPENCONNECT,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||

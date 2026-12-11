@@ -311,6 +311,7 @@ const (
 	cadenceTuic          = "@every 10s"
 	cadenceGRE           = "@every 10s"
 	cadenceOpenVPN       = "@every 10s"
+	cadenceOpenConnect   = "@every 10s"
 	cadenceClientIPScan  = "@every 10s"
 	cadenceNodeHeartbeat = "@every 5s"
 	cadenceNodeTraffic   = "@every 5s"
@@ -372,6 +373,10 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	openvpnJob := job.NewOpenVpnJob()
 	_, _ = s.cron.AddJob(cadenceOpenVPN, openvpnJob)
 	go openvpnJob.Run()
+
+	openconnectJob := job.NewOpenConnectJob()
+	_, _ = s.cron.AddJob(cadenceOpenConnect, openconnectJob)
+	go openconnectJob.Run()
 
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())

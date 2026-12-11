@@ -889,6 +889,10 @@
         "tlsCryptMissing": "TLS-Crypt is enabled but has no key. Generate certificates or turn TLS-Crypt off.",
         "ciphers": "Data ciphers",
         "cipherHint": "Ordered cipher preference; the first is the legacy fallback."
+      },
+      "openconnect": {
+        "certReady": "Server certificate is configured.",
+        "certMissing": "Generate a server certificate before creating this inbound."
       }
     },
     "clients": {

@@ -27,19 +27,6 @@ type SettingService struct{}
 
 func (SettingService) GetRadiusSecret() (string, error) { return "", nil }
 
-type procManager struct{}
-
-func (m *procManager) Start(name, bin string, args, env []string, dir string) error {
-	_, _, _, _, _ = name, bin, args, env, dir
-	return nil
-}
-func (m *procManager) Stop(name string) error                 { _ = name; return nil }
-func (m *procManager) StopByPrefix(prefix string)             { _ = prefix }
-func (m *procManager) namesWithPrefix(prefix string) []string { _ = prefix; return nil }
-func (m *procManager) IsRunning(name string) bool             { _ = name; return false }
-
-var procMgr = &procManager{}
-
 func migrateFromSystemd() {}
 
 func daemonBin(name string) string {
@@ -191,4 +178,25 @@ func probeCmd(name string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	return exec.CommandContext(ctx, name, args...).Output()
+}
+
+func ValidateVpnUsername(username string) error {
+	if username == "" {
+		return nil
+	}
+	if strings.TrimSpace(username) != username {
+		return fmt.Errorf("VPN username %q has leading or trailing whitespace", username)
+	}
+	for _, r := range username {
+		if r < 0x20 || r == 0x7f || r == '>' {
+			return fmt.Errorf("VPN username %q contains a control character or '>'", username)
+		}
+	}
+	if strings.ContainsAny(username, " \t") {
+		return fmt.Errorf("VPN username %q cannot contain spaces or tabs", username)
+	}
+	if strings.ContainsAny(username, "/\\") || username == "." || username == ".." {
+		return fmt.Errorf("VPN username %q cannot contain a path separator", username)
+	}
+	return nil
 }

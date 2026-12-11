@@ -22,7 +22,11 @@ phase can land and be tested independently.
   and external-proxy editor).
 - Phase 9a: done (OpenConnect settings, self-signed cert, ocserv/radcli config
   generation and occtl control surface; tests).
-- Phase 9b: pending (local/RADIUS auth, daemon lifecycle, nft, UI).
+- Phase 9b: done (local ocpasswd auth, process supervisor, nft/TPROXY, runtime,
+  Xray dokodemo bridge, client projection).
+- Phase 9c: done (certificate API and OpenConnect inbound form).
+- Phase 9d: pending (privileged live daemon/traffic test, per-user IP pinning
+  and RADIUS accounting).
 - Phases 10–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE

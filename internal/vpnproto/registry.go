@@ -109,6 +109,7 @@ func init() {
 	Register(Definition{
 		Protocol: model.OpenConnect, Name: "OpenConnect", Description: "Cisco AnyConnect-compatible ocserv server.",
 		DefaultPort: 443, Inbound: true, Outbound: true, Backend: "daemon", NeedsRoot: true,
+		Ready: true,
 	})
 	Register(Definition{
 		Protocol: model.SSTP, Name: "SSTP", Description: "SSTP server through accel-ppp.",

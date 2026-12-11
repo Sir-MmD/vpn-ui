@@ -10,6 +10,7 @@ import {
   type MasqueInboundSettings,
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
+import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
 import type { OpenVpnInboundSettings } from '@/schemas/protocols/inbound/openvpn';
 import type { MtprotoClient, MtprotoInboundSettings } from '@/schemas/protocols/inbound/mtproto';
 import type {
@@ -389,7 +390,28 @@ export type AnyInboundSettings =
   | TuicInboundSettings
   | MasqueInboundSettings
   | GreInboundSettings
-  | OpenVpnInboundSettings;
+  | OpenVpnInboundSettings
+  | OpenConnectInboundSettings;
+
+export function createDefaultOpenConnectInboundSettings(): OpenConnectInboundSettings {
+  return {
+    dns1: '8.8.8.8',
+    dns2: '8.8.4.4',
+    mtu: 0,
+    tlsUseFile: false,
+    certificateFile: '',
+    keyFile: '',
+    certificate: '',
+    key: '',
+    caCert: '',
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultOpenVpnInboundSettings(): OpenVpnInboundSettings {
   return {
@@ -476,6 +498,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultGreInboundSettings();
     case 'openvpn':
       return createDefaultOpenVpnInboundSettings();
+    case 'openconnect':
+      return createDefaultOpenConnectInboundSettings();
     default:
       return null;
   }

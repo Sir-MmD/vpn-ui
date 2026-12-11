@@ -889,6 +889,10 @@
           "switchFailed": "Could not switch: the target failed the check or the real REALITY test",
           "switched": "Switched to {target}"
         }
+      },
+      "openconnect": {
+        "certReady": "Server certificate is configured.",
+        "certMissing": "Generate a server certificate before creating this inbound."
       }
     },
     "clients": {

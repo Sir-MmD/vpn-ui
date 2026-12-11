@@ -3,6 +3,8 @@ package vpnopenconnect
 import (
 	"crypto/x509"
 	"encoding/pem"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -51,7 +53,7 @@ func TestOpenConnectServerConfig(t *testing.T) {
 		"udp-port = 443",
 		"server-cert = /etc/ocserv/s.crt",
 		"server-key = /etc/ocserv/s.key",
-		"auth = \"radius[",
+		"auth = \"plain[",
 		"max-same-clients = 0",
 		"mtu = 1400",
 		"dns = 1.1.1.1",
@@ -62,5 +64,33 @@ func TestOpenConnectServerConfig(t *testing.T) {
 	}
 	if strings.Contains(cfg, "isolate-workers = true") {
 		t.Error("isolate-workers must be disabled for the --disable-seccomp build")
+	}
+}
+
+func TestWriteOcpasswd(t *testing.T) {
+	root := t.TempDir()
+	s := &OcservService{configRoot: root}
+	in := &model.Inbound{
+		Id: 5, Protocol: model.OpenConnect, Port: 443, Tag: "oc-5", Enable: true,
+		Settings: `{"clients":[{"id":"alice","password":"s3cret","email":"a@example.com","enable":true},` +
+			`{"id":"bob","password":"pw","email":"b@example.com","enable":false}]}`,
+	}
+	settings, err := s.parseSettings(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.writeOcpasswd(in, settings); err != nil {
+		t.Fatalf("writeOcpasswd: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "server-5", "ocpasswd"))
+	if err != nil {
+		t.Fatalf("ocpasswd missing: %v", err)
+	}
+	text := string(data)
+	if !strings.Contains(text, "alice:$6$") {
+		t.Fatalf("alice hash missing: %s", text)
+	}
+	if strings.Contains(text, "bob:") {
+		t.Fatalf("disabled client written: %s", text)
 	}
 }
