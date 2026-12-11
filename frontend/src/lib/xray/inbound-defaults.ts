@@ -11,6 +11,7 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
+import type { Ikev2InboundSettings } from '@/schemas/protocols/inbound/ikev2';
 import type { L2tpInboundSettings } from '@/schemas/protocols/inbound/l2tp';
 import type { PptpInboundSettings } from '@/schemas/protocols/inbound/pptp';
 import type { SstpInboundSettings } from '@/schemas/protocols/inbound/sstp';
@@ -397,7 +398,31 @@ export type AnyInboundSettings =
   | OpenConnectInboundSettings
   | SstpInboundSettings
   | PptpInboundSettings
-  | L2tpInboundSettings;
+  | L2tpInboundSettings
+  | Ikev2InboundSettings;
+
+export function createDefaultIkev2InboundSettings(): Ikev2InboundSettings {
+  return {
+    authMode: 'eap-mschapv2',
+    psk: '',
+    serverAddr: '',
+    dns1: '8.8.8.8',
+    dns2: '8.8.4.4',
+    mtu: 0,
+    tlsUseFile: false,
+    certificateFile: '',
+    keyFile: '',
+    certificate: '',
+    key: '',
+    caCert: '',
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultL2tpInboundSettings(): L2tpInboundSettings {
   return {
@@ -563,6 +588,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultPptpInboundSettings();
     case 'l2tp':
       return createDefaultL2tpInboundSettings();
+    case 'ikev2':
+      return createDefaultIkev2InboundSettings();
     default:
       return null;
   }

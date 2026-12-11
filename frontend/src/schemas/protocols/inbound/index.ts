@@ -8,6 +8,7 @@ import { MasqueInboundSettingsSchema } from './masque';
 import { MixedInboundSettingsSchema } from './mixed';
 import { MtprotoInboundSettingsSchema } from './mtproto';
 import { OpenConnectInboundSettingsSchema } from './openconnect';
+import { Ikev2InboundSettingsSchema } from './ikev2';
 import { L2tpInboundSettingsSchema } from './l2tp';
 import { PptpInboundSettingsSchema } from './pptp';
 import { SstpInboundSettingsSchema } from './sstp';
@@ -29,6 +30,7 @@ export * from './masque';
 export * from './mixed';
 export * from './mtproto';
 export * from './openconnect';
+export * from './ikev2';
 export * from './l2tp';
 export * from './pptp';
 export * from './sstp';
@@ -60,6 +62,7 @@ export const InboundSettingsSchema = z.discriminatedUnion('protocol', [
   z.object({ protocol: z.literal('sstp'), settings: SstpInboundSettingsSchema }),
   z.object({ protocol: z.literal('pptp'), settings: PptpInboundSettingsSchema }),
   z.object({ protocol: z.literal('l2tp'), settings: L2tpInboundSettingsSchema }),
+  z.object({ protocol: z.literal('ikev2'), settings: Ikev2InboundSettingsSchema }),
   z.object({ protocol: z.literal('http'), settings: HttpInboundSettingsSchema }),
   z.object({ protocol: z.literal('mixed'), settings: MixedInboundSettingsSchema }),
   z.object({ protocol: z.literal('tunnel'), settings: TunnelInboundSettingsSchema }),

@@ -29,6 +29,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/tunnelmonitor"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/sys"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnikv2"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnl2tp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
@@ -175,6 +176,7 @@ func runWebServer() {
 	go vpnsstp.Init()
 	go vpnpptp.Init()
 	go vpnl2tp.Init()
+	go vpnikv2.Init()
 
 	server := web.NewServer(sub.NewLinkProvider())
 	global.SetWebServer(server)

@@ -38,8 +38,12 @@ phase can land and be tested independently.
 - Phase 10b: done (L2TP: xl2tpd, local PPP auth through a shared
   chap-secrets writer, libreswan IPsec config/lifecycle, raw-L2TP nft filter,
   Xray bridge, client projection, status and UI).
-- Phase 10c: pending (IKEv2 and the shared charon manager; per-listen PSKs;
-  multi-device User Limit and RADIUS accounting).
+- Phase 10c: done (shared charon manager; IKEv2 swanctl connections, local
+  EAP-MSCHAPv2/PSK/EAP-TLS auth, RSA CA/leaf certificates, pools, nft/TPROXY,
+  Xray bridge, client projection, status/certificate API and UI; L2TP and GRE
+  now render into the same charon).
+- Phase 10d: pending (RADIUS accounting and per-device Framed-IP allocation;
+  per-listen L2TP PSKs; eap-tls client-certificate issuance; IKEv2 MTU/MSS clamp).
 - Phases 11–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE

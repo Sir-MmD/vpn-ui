@@ -1,6 +1,7 @@
 export { default as GreFields } from './gre';
 export { default as OpenConnectFields } from './openconnect';
 export { default as OpenVpnFields } from './openvpn';
+export { default as Ikev2Fields } from './ikev2';
 export { default as L2tpFields } from './l2tp';
 export { default as PptpFields } from './pptp';
 export { default as SstpFields } from './sstp';

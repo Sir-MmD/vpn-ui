@@ -132,6 +132,8 @@ func init() {
 	Register(Definition{
 		Protocol: model.IKEv2, Name: "IKEv2", Description: "IKEv2/IPsec through strongSwan.",
 		DefaultPort: 500, Inbound: true, Outbound: true, Backend: "daemon", NeedsRoot: true,
+		Ready:            true,
+		ValidateSettings: validateIKEv2,
 	})
 	Register(Definition{
 		Protocol: model.SSH, Name: "SSH", Description: "SSH tunnel server with SOCKS and UDP gateway.",
@@ -162,6 +164,37 @@ func validateOpenVPN(settings map[string]any) error {
 		case "", "udp", "tcp":
 		default:
 			return fmt.Errorf("OpenVPN proto %q must be udp or tcp", proto)
+		}
+	}
+	return nil
+}
+
+func validateIKEv2(settings map[string]any) error {
+	switch mode, _ := settings["authMode"].(string); mode {
+	case "", "eap-mschapv2", "eap-tls", "psk":
+	default:
+		return fmt.Errorf("IKEv2 auth mode %q must be eap-mschapv2, eap-tls or psk", mode)
+	}
+	if mode, _ := settings["authMode"].(string); mode == "psk" {
+		if psk, _ := settings["psk"].(string); strings.TrimSpace(psk) == "" {
+			return errors.New("IKEv2 PSK mode requires a pre-shared key")
+		}
+	}
+	if mtu, ok := intSetting(settings, "mtu"); ok && mtu != 0 && (mtu < 1000 || mtu > 1500) {
+		return errors.New("IKEv2 MTU must be between 1000 and 1500, or 0 for the default")
+	}
+	clients, _ := settings["clients"].([]any)
+	for i, raw := range clients {
+		client, _ := raw.(map[string]any)
+		id, _ := client["id"].(string)
+		if strings.TrimSpace(id) == "" {
+			return fmt.Errorf("IKEv2 client %d has an empty username", i+1)
+		}
+		if strings.ContainsAny(id, " \t\r\n") {
+			return fmt.Errorf("IKEv2 username %q cannot contain spaces or control characters", id)
+		}
+		if password, _ := client["password"].(string); password == "" {
+			return fmt.Errorf("IKEv2 client %q has an empty password", id)
 		}
 	}
 	return nil

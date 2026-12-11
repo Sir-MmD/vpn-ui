@@ -906,6 +906,20 @@
         "ipsecEnable": "IPsec",
         "ipsecPsk": "IPsec pre-shared key",
         "allowRaw": "Allow raw L2TP"
+      },
+      "ikev2": {
+        "authMode": "Authentication mode",
+        "eapMschapv2": "EAP-MSCHAPv2 (username/password)",
+        "eapTls": "EAP-TLS (client certificate)",
+        "pskMode": "Pre-shared key",
+        "psk": "IKEv2 pre-shared key",
+        "serverAddr": "Server address (certificate SAN)",
+        "certReady": "Server certificate is configured.",
+        "certMissing": "Generate a server certificate before creating this inbound.",
+        "useCertFiles": "Use certificate files",
+        "certPath": "Certificate path",
+        "keyPath": "Key path",
+        "certificate": "Server certificate (PEM)"
       }
     },
     "clients": {

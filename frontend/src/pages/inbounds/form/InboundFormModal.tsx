@@ -73,6 +73,7 @@ import {
   GreFields,
   OpenConnectFields,
   OpenVpnFields,
+  Ikev2Fields,
   L2tpFields,
   PptpFields,
   SstpFields,
@@ -922,6 +923,7 @@ export default function InboundFormModal({
       {protocol === Protocols.SSTP && <SstpFields />}
       {protocol === Protocols.PPTP && <PptpFields />}
       {protocol === Protocols.L2TP && <L2tpFields />}
+      {protocol === Protocols.IKEV2 && <Ikev2Fields />}
 
       {protocol === Protocols.MASQUE && <MasqueSettingsFields />}
 
@@ -1322,6 +1324,7 @@ export default function InboundFormModal({
                     Protocols.SSTP,
                     Protocols.PPTP,
                     Protocols.L2TP,
+                    Protocols.IKEV2,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||

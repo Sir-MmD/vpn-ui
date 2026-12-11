@@ -6,6 +6,7 @@ import (
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnikv2"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnl2tp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
@@ -71,6 +72,13 @@ func (a *ProtocolController) certificates(c *gin.Context) {
 			return
 		}
 		jsonObj(c, gin.H{"certificate": cert, "key": key}, nil)
+	case model.IKEv2:
+		cert, key, ca, err := (&vpnikv2.Ikev2Service{}).GenerateSelfSignedCert("")
+		if err != nil {
+			pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
+			return
+		}
+		jsonObj(c, gin.H{"certificate": cert, "key": key, "caCert": ca}, nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "certificate generation is not available for this protocol")
 	}
@@ -90,6 +98,8 @@ func (a *ProtocolController) status(c *gin.Context) {
 		jsonObj(c, vpnpptp.RuntimeStatus(), nil)
 	case model.L2TP:
 		jsonObj(c, vpnl2tp.RuntimeStatus(), nil)
+	case model.IKEv2:
+		jsonObj(c, vpnikv2.RuntimeStatus(), nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
 	}
