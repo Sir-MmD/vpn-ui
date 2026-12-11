@@ -70,12 +70,14 @@ phase can land and be tested independently.
   TPROXY syntax (`tproxy ip to`), concurrent bundle extraction, ocserv's
   `user:group:hash` credential format, static libxcrypt, and reachable mirrors
   for the OpenVPN/sstp-client/vpnc-script sources. PPTP is live-verified through
-  MSCHAPv2, MPPE and IPCP (client assigned 10.1.9.2, gateway 10.1.9.1).
+  MSCHAPv2, MPPE-128 and IPCP (client assigned 10.1.8.2, gateway 10.1.9.1).
   SSTP/L2TP/IKEv2 live traffic tests still pending.
 - Phase 12a: done (SSL/ACME core: versioned store, profiles, ledger,
   preflight, acme.sh driver, renew/assign/rollback, panel certs; 211 tests).
-- Phase 12b: pending (HTTP API, settings UI, acme.sh installer/renewal job and
-  inbound-backed certificate consumers).
+- Phase 12b: done (SSL HTTP API, settings tab, bundled acme.sh installer,
+  12-hour renewal job, panel/subscription assignment and rollback).
+- Phase 12c: pending (inbound-backed certificate consumers and adoption writes
+  for Xray file-mode, IKEv2, ocserv and SSTP).
 
 ## Phase 7 — Runtime accounting + GRE
 
