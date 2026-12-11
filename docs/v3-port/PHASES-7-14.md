@@ -73,7 +73,9 @@ phase can land and be tested independently.
   for the OpenVPN/sstp-client/vpnc-script sources. PPTP is live-verified through
   MSCHAPv2, MPPE-128 and IPCP (client assigned 10.1.8.2, gateway 10.1.9.1).
   SSTP is live-verified end to end (client `ppp0` at 10.5.9.2, peer 10.5.9.1).
-  L2TP/IKEv2 live traffic tests still pending.
+  L2TP is live-verified (client `ppp0` 10.0.9.1 ↔ 10.0.9.2). IKEv2 is
+  live-verified in PSK mode: IKE_SA established, CHILD_SA installed and virtual
+  IP 10.6.9.1 assigned. Basic Phase 14b traffic coverage is complete.
 - Phase 12a: done (SSL/ACME core: versioned store, profiles, ledger,
   preflight, acme.sh driver, renew/assign/rollback, panel certs; 211 tests).
 - Phase 12b: done (SSL HTTP API, settings tab, bundled acme.sh installer,
