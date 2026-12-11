@@ -142,7 +142,10 @@ func (s *L2tpService) writeL2tpSwanctl(inbounds []*model.Inbound) error {
 		break
 	}
 	if psk == "" {
-		return os.Remove(vpncharon.ConfDir + "/l2tp.conf")
+		if err := os.Remove(vpncharon.ConfDir + "/l2tp.conf"); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return nil
 	}
 	return vpncharon.WriteFile("l2tp.conf", buildL2tpSwanctlConn(psk))
 }
@@ -286,7 +289,9 @@ func (s *L2tpService) applyIPsec(inbounds []*model.Inbound) error {
 
 func (s *L2tpService) stopIPsec() {
 	if vpncharon.Available() {
-		_ = os.Remove(vpncharon.ConfDir + "/l2tp.conf")
+		if err := os.Remove(vpncharon.ConfDir + "/l2tp.conf"); err != nil && !os.IsNotExist(err) {
+			logger.Debug("L2TP: remove charon conn:", err)
+		}
 		_ = vpncharon.Sync()
 	}
 	if backend.HasLibreswanBundle() && procMgr.IsRunning(ipsecProcName) {
