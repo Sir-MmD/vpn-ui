@@ -233,16 +233,18 @@ build_arch() {
     # Emits /out/telemt. Uses rust:alpine rather than alpine:3.22 because it needs a
     # Rust toolchain whose host triple is already *-unknown-linux-musl.
     if [[ ! -f "$REPO_ROOT/third_party/telemt/Cargo.toml" ]]; then
-        echo "third_party/telemt is not initialised: run: git submodule update --init --recursive" >&2
-        exit 1
+        # v3 does not vendor the telemt submodule; MTProto is served by the
+        # upstream core. Skip rather than fail the whole daemon bundle.
+        warn "third_party/telemt not present — skipping the optional telemt binary"
+    else
+        step "Building telemt (MTProto Proxy) static binary for $goarch"
+        docker run --rm ${DOCKER_NET:-} --platform "$platform" \
+            -e ARCH="$muslarch" \
+            -v "$outdir:/out" \
+            -v "$REPO_ROOT/build/backend/telemt-bundle.sh:/telemt-bundle.sh:ro" \
+            -v "$REPO_ROOT/third_party/telemt:/src:ro" \
+            rust:alpine sh -e /telemt-bundle.sh
     fi
-    step "Building telemt (MTProto Proxy) static binary for $goarch"
-    docker run --rm ${DOCKER_NET:-} --platform "$platform" \
-        -e ARCH="$muslarch" \
-        -v "$outdir:/out" \
-        -v "$REPO_ROOT/build/backend/telemt-bundle.sh:/telemt-bundle.sh:ro" \
-        -v "$REPO_ROOT/third_party/telemt:/src:ro" \
-        rust:alpine sh -e /telemt-bundle.sh
 
     ok "Done: $(ls -lh "$outdir")"
 }
