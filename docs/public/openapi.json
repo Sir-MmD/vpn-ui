@@ -16908,6 +16908,366 @@
         }
       }
     },
+    "/panel/api/setting/ssl/status": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Return managed SSL profiles, the active certificate, consumers and any in-flight issuance.",
+        "operationId": "get_panel_api_setting_ssl_status",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/run": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Poll the current or most recent SSL issuance/renewal run and its provision steps.",
+        "operationId": "get_panel_api_setting_ssl_run",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/preflight": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Check identifiers, challenge reachability, ports, clock and ACME budget before issuing.",
+        "operationId": "post_panel_api_setting_ssl_preflight",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/consumers": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "List the services currently configured to serve a managed certificate path.",
+        "operationId": "get_panel_api_setting_ssl_consumers",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/start": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Start an SSL issuance or renewal in the background.",
+        "operationId": "post_panel_api_setting_ssl_start",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/useManaged": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Point the panel or subscription listener at a profile’s stable active certificate paths.",
+        "operationId": "post_panel_api_setting_ssl_useManaged",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/unassign": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Clear the panel or subscription listener certificate assignment.",
+        "operationId": "post_panel_api_setting_ssl_unassign",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/suggest": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Suggest the appropriate ACME challenge for the supplied identifiers.",
+        "operationId": "post_panel_api_setting_ssl_suggest",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/nickname": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Set or clear an operator label for a managed certificate profile.",
+        "operationId": "post_panel_api_setting_ssl_nickname",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/autoRenew": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Enable or disable automatic renewal for one profile.",
+        "operationId": "post_panel_api_setting_ssl_autoRenew",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/deleteProfile": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Delete a managed certificate profile and its stored versions.",
+        "operationId": "post_panel_api_setting_ssl_deleteProfile",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/ssl/rollback": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Re-point a profile’s active link at a previously stored certificate version.",
+        "operationId": "post_panel_api_setting_ssl_rollback",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/setting/getDefaultJsonConfig": {
       "get": {
         "tags": [

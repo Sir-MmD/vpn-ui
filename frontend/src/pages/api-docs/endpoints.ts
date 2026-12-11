@@ -2481,6 +2481,70 @@ export const sections: readonly Section[] = [
       },
       {
         method: 'GET',
+        path: '/panel/api/setting/ssl/status',
+        summary:
+          'Return managed SSL profiles, the active certificate, consumers and any in-flight issuance.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/setting/ssl/run',
+        summary:
+          'Poll the current or most recent SSL issuance/renewal run and its provision steps.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/preflight',
+        summary:
+          'Check identifiers, challenge reachability, ports, clock and ACME budget before issuing.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/setting/ssl/consumers',
+        summary: 'List the services currently configured to serve a managed certificate path.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/start',
+        summary: 'Start an SSL issuance or renewal in the background.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/useManaged',
+        summary:
+          'Point the panel or subscription listener at a profile’s stable active certificate paths.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/unassign',
+        summary: 'Clear the panel or subscription listener certificate assignment.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/suggest',
+        summary: 'Suggest the appropriate ACME challenge for the supplied identifiers.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/nickname',
+        summary: 'Set or clear an operator label for a managed certificate profile.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/autoRenew',
+        summary: 'Enable or disable automatic renewal for one profile.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/deleteProfile',
+        summary: 'Delete a managed certificate profile and its stored versions.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/ssl/rollback',
+        summary: 'Re-point a profile’s active link at a previously stored certificate version.',
+      },
+      {
+        method: 'GET',
         path: '/panel/api/setting/getDefaultJsonConfig',
         summary:
           'Return the built-in default Xray JSON config template that ships with this panel version.',
