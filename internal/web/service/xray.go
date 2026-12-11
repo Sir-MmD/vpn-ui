@@ -24,6 +24,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
@@ -246,6 +247,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		}
 		if inbound.Protocol == model.SSTP {
 			if cfg := vpnsstp.DokodemoConfig(inbound); cfg != nil {
+				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
+			}
+			continue
+		}
+		if inbound.Protocol == model.PPTP {
+			if cfg := vpnpptp.DokodemoConfig(inbound); cfg != nil {
 				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
 			}
 			continue

@@ -1,6 +1,7 @@
 export { default as GreFields } from './gre';
 export { default as OpenConnectFields } from './openconnect';
 export { default as OpenVpnFields } from './openvpn';
+export { default as PptpFields } from './pptp';
 export { default as SstpFields } from './sstp';
 export { default as TunFields } from './tun';
 export { default as TunnelFields } from './tunnel';

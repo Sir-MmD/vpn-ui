@@ -124,6 +124,8 @@ func init() {
 	Register(Definition{
 		Protocol: model.PPTP, Name: "PPTP", Description: "Legacy PPTP server (pptpd).",
 		DefaultPort: 1723, Inbound: true, Outbound: true, Backend: "daemon", NeedsRoot: true,
+		Ready:            true,
+		ValidateSettings: validatePPTP,
 	})
 	Register(Definition{
 		Protocol: model.IKEv2, Name: "IKEv2", Description: "IKEv2/IPsec through strongSwan.",
@@ -158,6 +160,37 @@ func validateOpenVPN(settings map[string]any) error {
 		case "", "udp", "tcp":
 		default:
 			return fmt.Errorf("OpenVPN proto %q must be udp or tcp", proto)
+		}
+	}
+	return nil
+}
+
+func validatePPTP(settings map[string]any) error {
+	if mtu, ok := intSetting(settings, "mtu"); ok && mtu != 0 && (mtu < 1000 || mtu > 1500) {
+		return errors.New("PPTP MTU must be between 1000 and 1500, or 0 for the default")
+	}
+	if limit, ok := intSetting(settings, "userLimit"); ok && (limit < 0 || limit > 64) {
+		return errors.New("PPTP user limit must be between 0 and 64")
+	}
+	if strategy, ok := settings["userLimitStrategy"].(string); ok {
+		switch strategy {
+		case "", "accept", "reject":
+		default:
+			return fmt.Errorf("PPTP user limit strategy %q must be accept or reject", strategy)
+		}
+	}
+	clients, _ := settings["clients"].([]any)
+	for i, raw := range clients {
+		client, _ := raw.(map[string]any)
+		id, _ := client["id"].(string)
+		if strings.TrimSpace(id) == "" {
+			return fmt.Errorf("PPTP client %d has an empty username", i+1)
+		}
+		if strings.ContainsAny(id, " \t\r\n") {
+			return fmt.Errorf("PPTP username %q cannot contain spaces or control characters", id)
+		}
+		if password, _ := client["password"].(string); password == "" {
+			return fmt.Errorf("PPTP client %q has an empty password", id)
 		}
 	}
 	return nil

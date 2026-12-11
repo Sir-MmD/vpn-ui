@@ -8,6 +8,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 
@@ -84,6 +85,8 @@ func (a *ProtocolController) status(c *gin.Context) {
 		jsonObj(c, vpnopenconnect.RuntimeStatus(), nil)
 	case model.SSTP:
 		jsonObj(c, vpnsstp.RuntimeStatus(), nil)
+	case model.PPTP:
+		jsonObj(c, vpnpptp.RuntimeStatus(), nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
 	}

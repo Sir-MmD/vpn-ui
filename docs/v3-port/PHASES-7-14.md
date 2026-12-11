@@ -33,7 +33,11 @@ phase can land and be tested independently.
   projection, status/certificate API and inbound form).
 - Phase 9g: pending (privileged accel-pppd live test; RADIUS-backed accounting
   and "accept" eviction strategy).
-- Phases 10–14: pending.
+- Phase 10a: done (PPTP: shared pptpd config/options, local chap-secrets auth,
+  daemon supervision, nft/TPROXY, Xray bridge, client projection, status and UI).
+- Phase 10b: pending (L2TP/PPTP IPsec pairing, multi-device User Limit and
+  RADIUS accounting).
+- Phases 11–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
 

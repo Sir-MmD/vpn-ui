@@ -73,6 +73,7 @@ import {
   GreFields,
   OpenConnectFields,
   OpenVpnFields,
+  PptpFields,
   SstpFields,
   HttpFields,
   HysteriaFields,
@@ -918,6 +919,7 @@ export default function InboundFormModal({
       {protocol === Protocols.OPENVPN && <OpenVpnFields />}
       {protocol === Protocols.OPENCONNECT && <OpenConnectFields />}
       {protocol === Protocols.SSTP && <SstpFields />}
+      {protocol === Protocols.PPTP && <PptpFields />}
 
       {protocol === Protocols.MASQUE && <MasqueSettingsFields />}
 
@@ -1316,6 +1318,7 @@ export default function InboundFormModal({
                     Protocols.OPENVPN,
                     Protocols.OPENCONNECT,
                     Protocols.SSTP,
+                    Protocols.PPTP,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||
