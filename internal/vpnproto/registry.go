@@ -138,6 +138,8 @@ func init() {
 	Register(Definition{
 		Protocol: model.SSH, Name: "SSH", Description: "SSH tunnel server with SOCKS and UDP gateway.",
 		DefaultPort: 22, Inbound: true, Outbound: true, Backend: "daemon", NeedsRoot: true,
+		Ready:            true,
+		ValidateSettings: validateSSH,
 	})
 	Register(Definition{
 		Protocol: model.GRE, Name: "GRE", Description: "Site-to-site GRE tunnels, optionally over IPsec.",
@@ -164,6 +166,37 @@ func validateOpenVPN(settings map[string]any) error {
 		case "", "udp", "tcp":
 		default:
 			return fmt.Errorf("OpenVPN proto %q must be udp or tcp", proto)
+		}
+	}
+	return nil
+}
+
+func validateSSH(settings map[string]any) error {
+	if limit, ok := intSetting(settings, "userLimit"); ok && (limit < 0 || limit > 64) {
+		return errors.New("SSH user limit must be between 0 and 64")
+	}
+	if strategy, ok := settings["userLimitStrategy"].(string); ok {
+		switch strategy {
+		case "", "accept", "reject":
+		default:
+			return fmt.Errorf("SSH user limit strategy %q must be accept or reject", strategy)
+		}
+	}
+	clients, _ := settings["clients"].([]any)
+	for i, raw := range clients {
+		client, _ := raw.(map[string]any)
+		id, _ := client["id"].(string)
+		if strings.TrimSpace(id) == "" {
+			return fmt.Errorf("SSH client %d has an empty username", i+1)
+		}
+		if strings.ContainsAny(id, " \t\r\n") {
+			return fmt.Errorf("SSH username %q cannot contain spaces or control characters", id)
+		}
+		if password, _ := client["password"].(string); password == "" {
+			return fmt.Errorf("SSH client %q has an empty password", id)
+		}
+		if email, _ := client["email"].(string); strings.TrimSpace(email) == "" {
+			return fmt.Errorf("SSH client %q has an empty account email", id)
 		}
 	}
 	return nil

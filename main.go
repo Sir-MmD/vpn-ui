@@ -34,6 +34,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenconnect"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnssh"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 	"github.com/mhsanaei/3x-ui/v3/internal/web"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
@@ -177,6 +178,7 @@ func runWebServer() {
 	go vpnpptp.Init()
 	go vpnl2tp.Init()
 	go vpnikv2.Init()
+	go vpnssh.Init()
 
 	server := web.NewServer(sub.NewLinkProvider())
 	global.SetWebServer(server)

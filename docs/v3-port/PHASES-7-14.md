@@ -44,7 +44,12 @@ phase can land and be tested independently.
   now render into the same charon).
 - Phase 10d: pending (RADIUS accounting and per-device Framed-IP allocation;
   per-listen L2TP PSKs; eap-tls client-certificate issuance; IKEv2 MTU/MSS clamp).
-- Phases 11–14: pending.
+- Phase 11a: done (SSH: in-process ed25519 gateway, live DB auth, per-account
+  User Limit with accept/reject, direct-tcpip through the loopback socks inbound,
+  badvpn-udpgw UDP relay, byte accounting, client projection, status and UI).
+- Phase 11b: pending (AnyTLS/NaiveProxy: rebase the patched Xray fork onto the
+  3.12.0 core and wire it into the bundle).
+- Phases 12–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
 

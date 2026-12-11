@@ -920,6 +920,11 @@
         "certPath": "Certificate path",
         "keyPath": "Key path",
         "certificate": "Server certificate (PEM)"
+      },
+      "ssh": {
+        "userLimitOverride": "Device limit override",
+        "externalProxy": "External proxy endpoints",
+        "addProxy": "Add endpoint"
       }
     },
     "clients": {

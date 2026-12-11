@@ -12,6 +12,7 @@ import {
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
 import type { Ikev2InboundSettings } from '@/schemas/protocols/inbound/ikev2';
+import type { SshInboundSettings } from '@/schemas/protocols/inbound/ssh';
 import type { L2tpInboundSettings } from '@/schemas/protocols/inbound/l2tp';
 import type { PptpInboundSettings } from '@/schemas/protocols/inbound/pptp';
 import type { SstpInboundSettings } from '@/schemas/protocols/inbound/sstp';
@@ -399,7 +400,17 @@ export type AnyInboundSettings =
   | SstpInboundSettings
   | PptpInboundSettings
   | L2tpInboundSettings
-  | Ikev2InboundSettings;
+  | Ikev2InboundSettings
+  | SshInboundSettings;
+
+export function createDefaultSshInboundSettings(): SshInboundSettings {
+  return {
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    externalProxy: [],
+    clients: [],
+  };
+}
 
 export function createDefaultIkev2InboundSettings(): Ikev2InboundSettings {
   return {
@@ -590,6 +601,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultL2tpInboundSettings();
     case 'ikev2':
       return createDefaultIkev2InboundSettings();
+    case 'ssh':
+      return createDefaultSshInboundSettings();
     default:
       return null;
   }

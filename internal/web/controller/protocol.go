@@ -12,6 +12,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnssh"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 
 	"github.com/gin-gonic/gin"
@@ -100,6 +101,8 @@ func (a *ProtocolController) status(c *gin.Context) {
 		jsonObj(c, vpnl2tp.RuntimeStatus(), nil)
 	case model.IKEv2:
 		jsonObj(c, vpnikv2.RuntimeStatus(), nil)
+	case model.SSH:
+		jsonObj(c, vpnssh.RuntimeStatus(), nil)
 	default:
 		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
 	}

@@ -316,6 +316,7 @@ const (
 	cadencePPTP          = "@every 10s"
 	cadenceL2TP          = "@every 10s"
 	cadenceIKEv2         = "@every 10s"
+	cadenceSSH           = "@every 10s"
 	cadenceClientIPScan  = "@every 10s"
 	cadenceNodeHeartbeat = "@every 5s"
 	cadenceNodeTraffic   = "@every 5s"
@@ -397,6 +398,10 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	ikev2Job := job.NewIkev2Job()
 	_, _ = s.cron.AddJob(cadenceIKEv2, ikev2Job)
 	go ikev2Job.Run()
+
+	sshJob := job.NewSshJob()
+	_, _ = s.cron.AddJob(cadenceSSH, sshJob)
+	go sshJob.Run()
 
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())

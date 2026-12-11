@@ -28,6 +28,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnpptp"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnssh"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnsstp"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
@@ -225,6 +226,14 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 			continue
 		}
 		if inbound.Protocol == model.MTProto || inbound.Protocol == model.AmneziaWG || inbound.Protocol == model.TUIC {
+			continue
+		}
+		// SSH is an in-process relay: it egresses through a loopback socks
+		// inbound tagged with the SSH inbound, and Xray routes per account email.
+		if inbound.Protocol == model.SSH {
+			if cfg := vpnssh.Default().GetSocksConfig(inbound); cfg != nil {
+				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
+			}
 			continue
 		}
 		// GRE is served by the kernel ip_gre netdev; the panel only adds the

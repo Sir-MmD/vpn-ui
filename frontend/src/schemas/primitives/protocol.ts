@@ -22,6 +22,7 @@ export const ProtocolSchema = z.enum([
   'pptp',
   'l2tp',
   'ikev2',
+  'ssh',
 ]);
 export type Protocol = z.infer<typeof ProtocolSchema>;
 
@@ -53,4 +54,5 @@ export const Protocols = Object.freeze({
   PPTP: 'pptp',
   L2TP: 'l2tp',
   IKEV2: 'ikev2',
+  SSH: 'ssh',
 });

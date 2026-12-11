@@ -1,6 +1,7 @@
 package job
 
 import (
+	"strings"
 	"sync"
 	"time"
 
@@ -8,6 +9,7 @@ import (
 
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnssh"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/outbound"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
@@ -81,6 +83,10 @@ func (j *XrayTrafficJob) pollTraffic(collect func() ([]*xray.Traffic, []*xray.Cl
 		if err != nil {
 			return nil, false, false
 		}
+		// SSH counts bytes inside its in-process relay. Xray usually reports the
+		// same transfer through the paired socks inbound's username, so only add
+		// rows Xray did not already report this tick (presence, not byte count).
+		clients = appendUnrecorded(clients, vpnssh.Default().CollectTraffic())
 		j.pending = &xrayTrafficSample{id: uuid.NewString(), traffics: traffics, clients: clients}
 	}
 	sample = j.pending
@@ -93,6 +99,33 @@ func (j *XrayTrafficJob) pollTraffic(collect func() ([]*xray.Traffic, []*xray.Cl
 	return sample, needRestart, clientsDisabled
 }
 
+// appendUnrecorded appends relay counters only for emails Xray did not already
+// report in this sample. The two sources flush on different boundaries, so gating
+// on a positive byte count would bill a transfer twice; presence is stable.
+func appendUnrecorded(base, extra []*xray.ClientTraffic) []*xray.ClientTraffic {
+	if len(extra) == 0 {
+		return base
+	}
+	seen := make(map[string]bool, len(base))
+	for _, ct := range base {
+		if ct != nil {
+			seen[strings.ToLower(strings.TrimSpace(ct.Email))] = true
+		}
+	}
+	for _, ct := range extra {
+		if ct == nil {
+			continue
+		}
+		key := strings.ToLower(strings.TrimSpace(ct.Email))
+		if key == "" || seen[key] {
+			continue
+		}
+		seen[key] = true
+		base = append(base, ct)
+	}
+	return base
+}
+
 // Run collects traffic statistics from Xray, updates the database, and pushes
 // real-time updates over WebSocket using compact delta payloads — no REST
 // fallback, scales to 10k–20k+ clients per inbound.
@@ -100,6 +133,7 @@ func (j *XrayTrafficJob) Run() {
 	polledAt := time.Now()
 	j.runMu.Lock()
 	defer j.runMu.Unlock()
+	vpnssh.Default().KillDisabledSessions()
 	if j.pending == nil && !j.xrayService.IsXrayRunning() {
 		return
 	}

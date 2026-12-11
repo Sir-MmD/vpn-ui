@@ -4,6 +4,7 @@ export { default as OpenVpnFields } from './openvpn';
 export { default as Ikev2Fields } from './ikev2';
 export { default as L2tpFields } from './l2tp';
 export { default as PptpFields } from './pptp';
+export { default as SshFields } from './ssh';
 export { default as SstpFields } from './sstp';
 export { default as TunFields } from './tun';
 export { default as TunnelFields } from './tunnel';
