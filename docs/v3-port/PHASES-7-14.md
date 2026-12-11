@@ -56,8 +56,10 @@ phase can land and be tested independently.
   client traffic tests and signed arm64 release builds remain.
 - Phase 13a: done (top-level release build driver for the patched core, geo
   data, daemon bundle and frontend).
-- Phase 13b: pending (deploy/install/update/uninstall scripts and Docker image
-  wiring).
+- Phase 13b: in progress. Added `scripts/release.sh` (embedded-core/bundle
+  x-ui-linux-<arch>.tar.gz + sha256), patched the build scripts to reachable
+  sources and static libxcrypt, and built the real daemon bundles. Deploy/install
+  script repointing and Docker image wiring remain.
 - Phase 14a: done (live end-to-end smoke tests: panel-created AnyTLS and
   NaiveProxy inbounds served by the embedded patched core, consumed by a real
   Xray client through SOCKS; panel SSH inbound authenticated, forwarded via
