@@ -52,6 +52,7 @@ build_arch() {
     # firewalled (common with firewalld on the build host).
     docker run --rm ${DOCKER_NET:-} --platform "$platform" -v "$outdir:/out" alpine:3.20 sh -euxc '
         apk add --no-cache build-base linux-headers pkgconf git wget curl ca-certificates file \
+            autoconf automake libtool \
             openssl-dev openssl-libs-static libcap-ng-dev libcap-ng-static \
             lzo-dev lz4-dev lz4-static
 
