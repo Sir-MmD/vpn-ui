@@ -810,7 +810,7 @@ func (s *OcservService) writeOcpasswd(inbound *model.Inbound, settings *ocservSe
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(&b, "%s:%s\n", client.ID, hash)
+		fmt.Fprintf(&b, "%s::%s\n", client.ID, hash)
 	}
 	return s.writeFileMode(filepath.Join(dir, "ocpasswd"), b.String(), 0o600)
 }

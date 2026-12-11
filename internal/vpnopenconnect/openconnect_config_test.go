@@ -87,7 +87,7 @@ func TestWriteOcpasswd(t *testing.T) {
 		t.Fatalf("ocpasswd missing: %v", err)
 	}
 	text := string(data)
-	if !strings.Contains(text, "alice:$6$") {
+	if !strings.Contains(text, "alice::$6$") {
 		t.Fatalf("alice hash missing: %s", text)
 	}
 	if strings.Contains(text, "bob:") {
