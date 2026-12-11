@@ -1,10 +1,14 @@
 package vpngre
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
+	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 const (
@@ -216,4 +220,92 @@ func nextPow2(n int) int {
 		p <<= 1
 	}
 	return p
+}
+
+// ipToU32 converts a 4-byte IP to its uint32 value. Returns 0,false for non-IPv4.
+func ipToU32(ip net.IP) (uint32, bool) {
+	v4 := ip.To4()
+	if v4 == nil {
+		return 0, false
+	}
+	return uint32(v4[0])<<24 | uint32(v4[1])<<16 | uint32(v4[2])<<8 | uint32(v4[3]), true
+}
+
+// u32ToIP converts a uint32 back to a 4-byte net.IP.
+func u32ToIP(n uint32) net.IP {
+	return net.IPv4(byte(n>>24), byte(n>>16), byte(n>>8), byte(n)).To4()
+}
+
+func ovpnThirds(ranges []string) []int {
+	var thirds []int
+	seen := map[int]bool{}
+	for _, sub := range subnetsOf(ranges) {
+		parts := strings.Split(sub, ".")
+		if len(parts) != 3 {
+			continue
+		}
+		t, err := strconv.Atoi(parts[2])
+		if err != nil || seen[t] {
+			continue
+		}
+		seen[t] = true
+		thirds = append(thirds, t)
+	}
+	sort.Ints(thirds)
+	return thirds
+}
+
+// vpnBlock returns the network address and prefix length of the aligned block
+// covering ranges in the 10.{base} /16, falling back to the legacy /24.
+func vpnBlock(ranges []string, base, fallbackID int) (net.IP, int) {
+	thirds := ovpnThirds(ranges)
+	if len(thirds) == 0 {
+		return net.IPv4(10, byte(base), byte(fallbackID), 0).To4(), 24
+	}
+	count := len(thirds)
+	blk := 1
+	for blk < count {
+		blk <<= 1
+	}
+	prefix := 24 - log2i(blk)
+	minThird := thirds[0] &^ (blk - 1)
+	return net.IPv4(10, byte(base), byte(minThird), 0).To4(), prefix
+}
+
+// isNotSupported reports whether err is the "operation not supported" errno the
+// kernel returns for a missing tunnel module.
+func isNotSupported(err error) bool {
+	if errors.Is(err, syscall.EOPNOTSUPP) {
+		return true
+	}
+	return strings.Contains(strings.ToLower(err.Error()), "not supported")
+}
+
+// setRawString stores s as a JSON string value under key.
+func setRawString(raw map[string]json.RawMessage, key, s string) {
+	b, _ := json.Marshal(s)
+	raw[key] = b
+}
+
+// userLimitPtrFromRaw returns the raw userLimit as a pointer, preserving the
+// absent-vs-explicit-zero distinction.
+func userLimitPtrFromRaw(raw map[string]json.RawMessage) *int {
+	b, ok := raw["userLimit"]
+	if !ok {
+		return nil
+	}
+	var k int
+	if json.Unmarshal(b, &k) != nil {
+		return nil
+	}
+	return &k
+}
+
+// normUserLimitStrategy accepts only the explicit "reject" strategy; everything
+// else means the permissive default.
+func normUserLimitStrategy(s string) string {
+	if s == "reject" {
+		return "reject"
+	}
+	return "accept"
 }
