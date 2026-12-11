@@ -2250,7 +2250,8 @@
       "wechatReportTime": "Plán prehľadov",
       "wechatReportTimeDesc": "Použite výraz cron alebo predvoľbu ako @daily.",
       "wechatEvents": "Upozornenia na udalosti",
-      "wechatEventsDesc": "Vyberte udalosti pre oznámenia a nastavte prahy upozornení."
+      "wechatEventsDesc": "Vyberte udalosti pre oznámenia a nastavte prahy upozornení.",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "save": "Uložiť",

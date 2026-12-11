@@ -2129,7 +2129,8 @@
       "wechatReportTime": "Jadwal laporan",
       "wechatReportTimeDesc": "Gunakan ekspresi cron atau preset seperti @daily.",
       "wechatEvents": "Peringatan peristiwa",
-      "wechatEventsDesc": "Pilih peristiwa yang mengirim notifikasi dan atur ambang peringatan."
+      "wechatEventsDesc": "Pilih peristiwa yang mengirim notifikasi dan atur ambang peringatan.",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "save": "Simpan",

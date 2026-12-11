@@ -2129,7 +2129,8 @@
       "wechatReportTime": "Rapor zamanlaması",
       "wechatReportTimeDesc": "Cron ifadesi veya @daily gibi bir ön ayar kullanın.",
       "wechatEvents": "Olay uyarıları",
-      "wechatEventsDesc": "Bildirim gönderecek olayları seçin ve uyarı eşiklerini ayarlayın."
+      "wechatEventsDesc": "Bildirim gönderecek olayları seçin ve uyarı eşiklerini ayarlayın.",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "save": "Kaydet",

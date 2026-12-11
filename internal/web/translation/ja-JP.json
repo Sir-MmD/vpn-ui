@@ -2129,7 +2129,8 @@
       "wechatReportTime": "レポートのスケジュール",
       "wechatReportTimeDesc": "Cron 式または @daily などのプリセットを使用します。",
       "wechatEvents": "イベントアラート",
-      "wechatEventsDesc": "WeChat 通知を送信するイベントとアラートのしきい値を選択します。"
+      "wechatEventsDesc": "WeChat 通知を送信するイベントとアラートのしきい値を選択します。",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "importRules": "ルールをインポート",

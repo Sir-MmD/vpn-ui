@@ -2129,7 +2129,8 @@
       "wechatReportTime": "Расписание отчётов",
       "wechatReportTimeDesc": "Используйте выражение cron или шаблон, например @daily.",
       "wechatEvents": "Оповещения о событиях",
-      "wechatEventsDesc": "Выберите события для уведомлений и пороговые значения."
+      "wechatEventsDesc": "Выберите события для уведомлений и пороговые значения.",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "importRules": "Импорт правил",

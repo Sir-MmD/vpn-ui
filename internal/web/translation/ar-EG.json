@@ -2129,7 +2129,8 @@
       "wechatReportTime": "جدول التقارير",
       "wechatReportTimeDesc": "استخدم تعبير cron أو إعدادًا مثل @daily.",
       "wechatEvents": "تنبيهات الأحداث",
-      "wechatEventsDesc": "اختر الأحداث التي ترسل إشعارات واضبط حدود التنبيه."
+      "wechatEventsDesc": "اختر الأحداث التي ترسل إشعارات واضبط حدود التنبيه.",
+      "sslSettings": "SSL Certificates"
     },
     "xray": {
       "save": "احفظ",

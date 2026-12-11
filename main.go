@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"syscall"
@@ -116,6 +117,35 @@ func extractBundledCores() {
 }
 
 // runWebServer initializes and starts the web server for the 3x-ui panel.
+//
+//go:embed build/acme/acme.sh
+var acmeScript []byte
+
+//go:embed build/acme/dnsapi/dns_cf.sh
+var acmeDnsCfHook []byte
+
+// installAcmeScript writes the bundled acme.sh and Cloudflare DNS hook where the
+// SSL manager can install and use them without network access to get.acme.sh.
+func installAcmeScript(args []string) {
+	if len(args) == 0 || args[0] == "" {
+		fmt.Fprintln(os.Stderr, "usage: %s install-acme <path>", config.GetName())
+		os.Exit(1)
+	}
+	if err := backend.WriteFileAtomic(args[0], acmeScript, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to write the bundled acme.sh:", err)
+		os.Exit(1)
+	}
+	hookDir := filepath.Join(filepath.Dir(args[0]), "dnsapi")
+	if err := os.MkdirAll(hookDir, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to create the acme.sh dnsapi directory:", err)
+		os.Exit(1)
+	}
+	if err := backend.WriteFileAtomic(filepath.Join(hookDir, "dns_cf.sh"), acmeDnsCfHook, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to write the bundled Cloudflare DNS hook:", err)
+		os.Exit(1)
+	}
+}
+
 func runWebServer() {
 	log.Printf("Starting %v %v", config.GetName(), config.GetPanelVersion())
 
@@ -785,6 +815,9 @@ func main() {
 		default:
 			fmt.Println("nothing to do: pass --dump <file>, --restore <file> --out <db>, or --dsn <postgres-dsn>")
 		}
+	case "install-acme":
+		installAcmeScript(os.Args[2:])
+		return
 	case "migrate-vpnui":
 		if err := vpnuiMigrateCmd.Parse(os.Args[2:]); err != nil {
 			fmt.Println(err)

@@ -26,6 +26,7 @@ import { PanelRestartSchema } from '@/generated/zod';
 import AppSidebar from '@/layouts/AppSidebar';
 import GeneralTab from './GeneralTab';
 import SecurityTab from './SecurityTab';
+import SslTab from './SslTab';
 import TelegramTab from './TelegramTab';
 import EmailTab from './EmailTab';
 import DiscordTab from './DiscordTab';
@@ -44,6 +45,7 @@ interface ApiMsg {
 const tabSlugs = [
   'general',
   'security',
+  'ssl',
   'telegram',
   'email',
   'discord',
@@ -177,6 +179,8 @@ export default function SettingsPage() {
             saveSetting={savePayload}
           />
         );
+      case 'ssl':
+        return <SslTab />;
       case 'telegram':
         return <TelegramTab allSetting={allSetting} updateSetting={updateSetting} />;
       case 'email':

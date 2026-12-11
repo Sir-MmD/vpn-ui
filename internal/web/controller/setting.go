@@ -86,6 +86,19 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/tgBotCapabilities", a.tgBotCapabilities)
 	g.POST("/testDiscord", a.testDiscord)
 	g.POST("/testWechat", a.testWechat)
+
+	g.GET("/ssl/status", a.sslStatus)
+	g.GET("/ssl/run", a.sslRunState)
+	g.POST("/ssl/preflight", a.sslPreflight)
+	g.GET("/ssl/consumers", a.sslConsumers)
+	g.POST("/ssl/start", a.sslStart)
+	g.POST("/ssl/useManaged", a.sslUseManaged)
+	g.POST("/ssl/unassign", a.sslUnassign)
+	g.POST("/ssl/suggest", a.sslSuggest)
+	g.POST("/ssl/nickname", a.sslNickname)
+	g.POST("/ssl/autoRenew", a.sslAutoRenew)
+	g.POST("/ssl/deleteProfile", a.sslDeleteProfile)
+	g.POST("/ssl/rollback", a.sslRollback)
 }
 
 func (a *SettingController) validateRegex(c *gin.Context) {
