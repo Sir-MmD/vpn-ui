@@ -5,6 +5,16 @@ model, migration tool, management UI, protocol registry, bundle foundation and
 a green `make verify`. The remaining work is split into vertical slices so each
 phase can land and be tested independently.
 
+## Status
+
+- Phase 7a: done (accounting contract + GRE address math).
+- Phase 7b: done (GRE service, learner, IPsec renderer, ownership).
+- Phase 7c: done (Xray dokodemo bridge, reconcile job, nft/TPROXY renderer,
+  status API, settings guards).
+- Phase 7d: done (GRE inbound form and peer editor; live UI create verified).
+- Phase 7e: pending (privileged netns smoke test and GRE traffic accounting).
+- Phases 8–14: pending.
+
 ## Phase 7 — Runtime accounting + GRE
 
 - Port `rbridge` (the non-RADIUS accounting adapter contract) into the v3 tree.
