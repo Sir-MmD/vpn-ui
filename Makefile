@@ -92,6 +92,14 @@ docs-openapi-check: ## Fail if the docs OpenAPI spec is not the panel's
 build-fe: ## Build the Vite bundles into internal/web/dist
 	cd $(FRONTEND) && npm run build
 
+.PHONY: core-bundle
+core-bundle: ## Build the embedded patched Xray core and geo files
+	./build/core/build.sh
+
+.PHONY: backend-bundle
+backend-bundle: ## Build the embedded VPN daemon bundles
+	./build/backend/build.sh
+
 .PHONY: build
 build: build-fe ## Build the frontend then the Go binary
 	go build ./...
