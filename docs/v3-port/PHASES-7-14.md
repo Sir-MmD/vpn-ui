@@ -72,7 +72,8 @@ phase can land and be tested independently.
   `user:group:hash` credential format, static libxcrypt, and reachable mirrors
   for the OpenVPN/sstp-client/vpnc-script sources. PPTP is live-verified through
   MSCHAPv2, MPPE-128 and IPCP (client assigned 10.1.8.2, gateway 10.1.9.1).
-  SSTP/L2TP/IKEv2 live traffic tests still pending.
+  SSTP is live-verified end to end (client `ppp0` at 10.5.9.2, peer 10.5.9.1).
+  L2TP/IKEv2 live traffic tests still pending.
 - Phase 12a: done (SSL/ACME core: versioned store, profiles, ledger,
   preflight, acme.sh driver, renew/assign/rollback, panel certs; 211 tests).
 - Phase 12b: done (SSL HTTP API, settings tab, bundled acme.sh installer,
