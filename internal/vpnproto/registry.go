@@ -169,8 +169,8 @@ func validateGRE(settings map[string]any) error {
 			return fmt.Errorf("GRE %s %q is not an IP address", key, raw)
 		}
 	}
-	if mtu, ok := intSetting(settings, "mtu"); ok && (mtu < 576 || mtu > 9000) {
-		return errors.New("GRE MTU must be between 576 and 9000")
+	if mtu, ok := intSetting(settings, "mtu"); ok && mtu != 0 && (mtu < 576 || mtu > 9000) {
+		return errors.New("GRE MTU must be between 576 and 9000, or 0 to let the kernel choose")
 	}
 	if key, ok := intSetting(settings, "key"); ok && (key < 0 || key > 4294967295) {
 		return errors.New("GRE key must fit in 32 bits")

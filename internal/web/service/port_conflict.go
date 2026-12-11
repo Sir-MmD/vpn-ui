@@ -289,6 +289,11 @@ func (s *InboundService) checkPortConflict(inbound *model.Inbound, ignoreId int)
 }
 
 func checkPortConflictTx(db *gorm.DB, inbound *model.Inbound, ignoreId int) (*portConflictDetail, error) {
+	// GRE owns no Xray listener: its port field is bookkeeping and its data
+	// plane is the kernel netdev plus the derived dokodemo bridge.
+	if inbound.Protocol == model.GRE {
+		return nil, nil
+	}
 	newBits := inboundTransports(inbound.Protocol, inbound.StreamSettings, inbound.Settings)
 
 	// The internal Xray API inbound (tag "api", loopback TCP) isn't a DB row,

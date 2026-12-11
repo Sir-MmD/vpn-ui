@@ -62,6 +62,7 @@ func TestGREGValidation(t *testing.T) {
 		wantErr  bool
 	}{
 		{"empty", map[string]any{}, false},
+		{"mtu auto", map[string]any{"mtu": 0}, false},
 		{"valid", map[string]any{"local": "192.0.2.1", "remote": "198.51.100.2", "mtu": 1400, "key": 42}, false},
 		{"bad local", map[string]any{"local": "not-an-ip"}, true},
 		{"bad remote", map[string]any{"remote": "300.1.1.1"}, true},

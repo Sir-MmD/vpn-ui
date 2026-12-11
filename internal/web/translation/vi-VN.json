@@ -847,6 +847,30 @@
           "switchFailed": "Không chuyển được: mục tiêu không qua phép kiểm tra hoặc kiểm tra REALITY thật",
           "switched": "Đã chuyển sang {target}"
         }
+      },
+      "gre": {
+        "peers": "Peers",
+        "addPeer": "Add peer",
+        "peerIp": "Peer IP",
+        "peerRemark": "Remark",
+        "client": "Client",
+        "accountEmail": "Account email",
+        "ipRanges": "IP ranges",
+        "ipRangesHint": "The /24 pool addresses this inbound owns, e.g. 10.9.3.2-10.9.3.254.",
+        "userLimit": "User limit",
+        "userLimitHint": "Peers per account. 0 means the maximum block of 64.",
+        "mtu": "MTU",
+        "ttl": "TTL",
+        "allowRaw": "Allow raw GRE",
+        "ipsecEnable": "IPsec",
+        "fouEnable": "FOU (UDP encapsulation)",
+        "ipsecPsk": "IPsec pre-shared key",
+        "fouPort": "FOU port",
+        "clientToClient": "Client to client",
+        "crossInbound": "Cross inbound",
+        "userLimitStrategy": "User limit strategy",
+        "clients": "Client sites",
+        "addClient": "Add client site"
       }
     },
     "clients": {

@@ -70,6 +70,7 @@ import { AdvancedAllEditor, AdvancedSliceEditor } from './advanced-editors';
 import { formatInboundIssue, formatInboundValidation } from './formatValidationError';
 import {
   AmneziawgFields,
+  GreFields,
   HttpFields,
   HysteriaFields,
   MasqueSettingsFields,
@@ -910,6 +911,8 @@ export default function InboundFormModal({
 
       {protocol === Protocols.TUIC && <TuicFields />}
 
+      {protocol === Protocols.GRE && <GreFields />}
+
       {protocol === Protocols.MASQUE && <MasqueSettingsFields />}
 
       {protocol === Protocols.TUN && <TunFields />}
@@ -1303,6 +1306,7 @@ export default function InboundFormModal({
                     Protocols.AMNEZIAWG,
                     Protocols.TUIC,
                     Protocols.MASQUE,
+                    Protocols.GRE,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AmneziawgInboundSettingsSchema } from './amneziawg';
+import { GreInboundSettingsSchema } from './gre';
 import { HttpInboundSettingsSchema } from './http';
 import { HysteriaInboundSettingsSchema } from './hysteria';
 import { MasqueInboundSettingsSchema } from './masque';
@@ -16,6 +17,7 @@ import { VmessInboundSettingsSchema } from './vmess';
 import { WireguardInboundSettingsSchema } from './wireguard';
 
 export * from './amneziawg';
+export * from './gre';
 export * from './http';
 export * from './hysteria';
 export * from './masque';
@@ -42,6 +44,7 @@ export const InboundSettingsSchema = z.discriminatedUnion('protocol', [
   z.object({ protocol: z.literal('shadowsocks'), settings: ShadowsocksInboundSettingsSchema }),
   z.object({ protocol: z.literal('wireguard'), settings: WireguardInboundSettingsSchema }),
   z.object({ protocol: z.literal('hysteria'), settings: HysteriaInboundSettingsSchema }),
+  z.object({ protocol: z.literal('gre'), settings: GreInboundSettingsSchema }),
   z.object({ protocol: z.literal('http'), settings: HttpInboundSettingsSchema }),
   z.object({ protocol: z.literal('mixed'), settings: MixedInboundSettingsSchema }),
   z.object({ protocol: z.literal('tunnel'), settings: TunnelInboundSettingsSchema }),

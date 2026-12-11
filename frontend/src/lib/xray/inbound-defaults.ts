@@ -3,6 +3,7 @@ import { generateAwgObfuscation } from '@/lib/xray/amneziawg-obfuscation';
 
 import type { AmneziawgInboundSettings } from '@/schemas/protocols/inbound/amneziawg';
 import type { HttpInboundSettings } from '@/schemas/protocols/inbound/http';
+import type { GreInboundSettings } from '@/schemas/protocols/inbound/gre';
 import type { HysteriaClient, HysteriaInboundSettings } from '@/schemas/protocols/inbound/hysteria';
 import {
   MASQUE_DEFAULT_ADDRESS_POOL,
@@ -385,7 +386,26 @@ export type AnyInboundSettings =
   | MtprotoInboundSettings
   | AmneziawgInboundSettings
   | TuicInboundSettings
-  | MasqueInboundSettings;
+  | MasqueInboundSettings
+  | GreInboundSettings;
+
+export function createDefaultGreInboundSettings(): GreInboundSettings {
+  return {
+    ipsecEnable: false,
+    ipsecPsk: '',
+    allowRaw: true,
+    fouEnable: false,
+    fouPort: 15547,
+    mtu: 0,
+    ttl: 64,
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultInboundSettings(protocol: string): AnyInboundSettings | null {
   switch (protocol) {
@@ -417,6 +437,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultTuicInboundSettings();
     case 'masque':
       return createDefaultMasqueInboundSettings();
+    case 'gre':
+      return createDefaultGreInboundSettings();
     default:
       return null;
   }
