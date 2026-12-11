@@ -5,8 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
 
 // TestGreInboundSurvivesTheInboundService guards the bridge between 3.x's
@@ -51,6 +53,29 @@ func TestGreInboundSurvivesTheInboundService(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("GRE inbound missing from GetAllInbounds")
+	}
+
+	var rec model.ClientRecord
+	if err := database.GetDB().Where("email = ?", "gre@example.com").First(&rec).Error; err != nil {
+		t.Fatalf("GRE client record missing: %v", err)
+	}
+	if !rec.Enable {
+		t.Fatal("GRE client record was created disabled")
+	}
+	var traffic xray.ClientTraffic
+	if err := database.GetDB().Where("email = ?", "gre@example.com").First(&traffic).Error; err != nil {
+		t.Fatalf("GRE client traffic row missing: %v", err)
+	}
+	if traffic.InboundId != added.Id || !traffic.Enable {
+		t.Fatalf("traffic row = %+v", traffic)
+	}
+	var memberships int64
+	if err := database.GetDB().Model(&model.ClientInbound{}).
+		Where("client_id = ? AND inbound_id = ?", rec.Id, added.Id).Count(&memberships).Error; err != nil {
+		t.Fatalf("count membership: %v", err)
+	}
+	if memberships != 1 {
+		t.Fatalf("GRE membership count = %d", memberships)
 	}
 
 	stored, err := svc.GetInbound(added.Id)
