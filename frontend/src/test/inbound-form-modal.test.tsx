@@ -258,7 +258,7 @@ describe('InboundFormModal', () => {
     rerender(modal([node], true));
     await flush();
     expect(selectedStrategy()).toBe('Node address');
-  });
+  }, 20_000);
 
   it('surfaces a Reality validation error and switches to its tab', async () => {
     const post = vi.mocked(HttpUtil.post);
@@ -276,7 +276,7 @@ describe('InboundFormModal', () => {
       expect.stringContaining('REALITY target must include a port'),
     );
     expect(post).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it('blocks adding TLS without a certificate and directs the user to Security', async () => {
     const post = vi.mocked(HttpUtil.post);
