@@ -54,7 +54,11 @@ phase can land and be tested independently.
 - Phase 11c: subscriptions done (anytls:// and naive+https/quic:// links with
   transport, TLS/REALITY and external-proxy fan-out). Privileged end-to-end
   client traffic tests and signed arm64 release builds remain.
-- Phases 12–14: pending.
+- Phase 13a: done (top-level release build driver for the patched core, geo
+  data, daemon bundle and frontend).
+- Phase 13b: pending (deploy/install/update/uninstall scripts and Docker image
+  wiring).
+- Phases 12 and 14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
 
