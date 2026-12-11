@@ -57,6 +57,8 @@ func HasAccelBundle() bool {
 // (its entries are rooted at usr/libexec/vpn-ui-accel). Idempotent; no-op if the
 // bundle is absent. Mirrors ExtractPppdBundle.
 func ExtractAccelBundle() error {
+	bundleExtractMu.Lock()
+	defer bundleExtractMu.Unlock()
 	if !HasAccelBundle() {
 		return nil
 	}

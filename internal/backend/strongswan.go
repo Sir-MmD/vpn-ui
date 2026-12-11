@@ -75,6 +75,8 @@ func StrongswanBundleReady() bool {
 // root (its entries are rooted at usr/libexec/vpn-ui-strongswan). Idempotent; no-op
 // if the bundle is absent. Mirrors ExtractAccelBundle.
 func ExtractStrongswanBundle() error {
+	bundleExtractMu.Lock()
+	defer bundleExtractMu.Unlock()
 	if !HasStrongswanBundle() {
 		return nil
 	}

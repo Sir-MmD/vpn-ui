@@ -26,7 +26,7 @@ func TestRenderOpenVpnNft(t *testing.T) {
 	if strings.Index(script, "tun-ovpn-1-u") > strings.Index(script, "tun-ovpn-2-t") {
 		t.Fatalf("rules are not sorted:\n%s", script)
 	}
-	if !strings.Contains(script, "tproxy to :12301") || !strings.Contains(script, "tproxy to :12302") {
+	if !strings.Contains(script, "tproxy ip to :12301") || !strings.Contains(script, "tproxy ip to :12302") {
 		t.Fatalf("tproxy ports missing:\n%s", script)
 	}
 }

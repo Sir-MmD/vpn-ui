@@ -59,7 +59,7 @@ func renderOcservNft(plans []ocservNftPlan) string {
 	b.WriteString("add chain inet vpnopenconnect prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
 	for _, plan := range plans {
 		fmt.Fprintf(&b,
-			"add rule inet vpnopenconnect prerouting iifname %q ip saddr %s meta l4proto { tcp, udp } tproxy to :%d meta mark set 1 accept\n",
+			"add rule inet vpnopenconnect prerouting iifname %q ip saddr %s meta l4proto { tcp, udp } tproxy ip to :%d meta mark set 1 accept\n",
 			plan.Iface, plan.Subnet, plan.Port)
 	}
 	return b.String()

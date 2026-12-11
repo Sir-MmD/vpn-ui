@@ -61,7 +61,7 @@ func renderSstpNft(plans []sstpNftPlan) string {
 	b.WriteString("add chain inet vpnsstp prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
 	for _, plan := range plans {
 		fmt.Fprintf(&b,
-			"add rule inet vpnsstp prerouting ip saddr %s meta l4proto { tcp, udp } tproxy to :%d meta mark set 1 accept\n",
+			"add rule inet vpnsstp prerouting ip saddr %s meta l4proto { tcp, udp } tproxy ip to :%d meta mark set 1 accept\n",
 			plan.Subnet, plan.Port)
 	}
 	return b.String()

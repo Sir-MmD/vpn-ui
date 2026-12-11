@@ -21,7 +21,7 @@ func TestRenderGreNft(t *testing.T) {
 		t.Fatal("missing table")
 	}
 	blockedAt := strings.Index(script, "ip saddr 10.9.3.8/30 drop")
-	tproxyAt := strings.Index(script, "tproxy to :12301")
+	tproxyAt := strings.Index(script, "tproxy ip to :12301")
 	if blockedAt < 0 || tproxyAt < 0 || blockedAt > tproxyAt {
 		t.Fatalf("blocked rules must precede tproxy:\n%s", script)
 	}

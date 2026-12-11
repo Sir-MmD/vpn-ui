@@ -56,6 +56,8 @@ func SstpcBundleReady() bool {
 // ExtractSstpcBundle untars the embedded bundle to the filesystem root (its entries
 // are rooted at usr/libexec/vpn-ui-sstpc). Idempotent; no-op if the bundle is absent.
 func ExtractSstpcBundle() error {
+	bundleExtractMu.Lock()
+	defer bundleExtractMu.Unlock()
 	if !HasSstpcBundle() {
 		return nil
 	}

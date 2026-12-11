@@ -69,7 +69,7 @@ func TestRenderPptpNft(t *testing.T) {
 	if strings.Index(script, "10.1.1.0/24") > strings.Index(script, "10.1.2.0/24") {
 		t.Fatalf("rules not sorted:\n%s", script)
 	}
-	if !strings.Contains(script, "tproxy to :12301") || !strings.Contains(script, "tproxy to :12302") {
+	if !strings.Contains(script, "tproxy ip to :12301") || !strings.Contains(script, "tproxy ip to :12302") {
 		t.Fatalf("ports missing:\n%s", script)
 	}
 }

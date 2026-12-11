@@ -78,6 +78,8 @@ func LibreswanBundleReady() bool {
 // root (its entries are rooted at usr/libexec/vpn-ui/libreswan). Idempotent;
 // no-op when no bundle is embedded for this architecture.
 func ExtractLibreswanBundle() error {
+	bundleExtractMu.Lock()
+	defer bundleExtractMu.Unlock()
 	if !HasLibreswanBundle() {
 		return nil
 	}

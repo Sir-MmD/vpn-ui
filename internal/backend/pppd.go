@@ -53,6 +53,8 @@ func UsingBundledPppd() bool {
 // ExtractPppdBundle untars the embedded pppd bundle to the filesystem root
 // (its entries are rooted at usr/libexec/vpn-ui). Idempotent; no-op if absent.
 func ExtractPppdBundle() error {
+	bundleExtractMu.Lock()
+	defer bundleExtractMu.Unlock()
 	if !HasPppdBundle() {
 		return nil
 	}

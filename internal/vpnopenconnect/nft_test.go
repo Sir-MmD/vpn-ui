@@ -20,7 +20,7 @@ func TestRenderOcservNft(t *testing.T) {
 	if strings.Index(script, "ocserv-1") > strings.Index(script, "ocserv-2") {
 		t.Fatalf("rules not sorted:\n%s", script)
 	}
-	if !strings.Contains(script, "tproxy to :12301") || !strings.Contains(script, "tproxy to :12302") {
+	if !strings.Contains(script, "tproxy ip to :12301") || !strings.Contains(script, "tproxy ip to :12302") {
 		t.Fatalf("ports missing:\n%s", script)
 	}
 }

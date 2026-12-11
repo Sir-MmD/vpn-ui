@@ -57,7 +57,7 @@ func renderIkev2Nft(plans []ikev2NftPlan) string {
 	b.WriteString("add chain inet vpnikv2 prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
 	for _, plan := range plans {
 		fmt.Fprintf(&b,
-			"add rule inet vpnikv2 prerouting ip saddr %s meta l4proto { tcp, udp } tproxy to :%d meta mark set 1 accept\n",
+			"add rule inet vpnikv2 prerouting ip saddr %s meta l4proto { tcp, udp } tproxy ip to :%d meta mark set 1 accept\n",
 			plan.Subnet, plan.Port)
 	}
 	return b.String()

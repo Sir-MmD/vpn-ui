@@ -95,7 +95,7 @@ func renderGreNft(plans []greNftPlan) string {
 			sort.Strings(ips)
 			for _, ip := range ips {
 				fmt.Fprintf(&b,
-					"add rule inet vpngre prerouting iifname %q meta l4proto { tcp, udp } ip saddr %s tproxy to :%d meta mark set 1 accept\n",
+					"add rule inet vpngre prerouting iifname %q meta l4proto { tcp, udp } ip saddr %s tproxy ip to :%d meta mark set 1 accept\n",
 					iface, ip, plan.Port)
 			}
 		}
