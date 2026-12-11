@@ -553,7 +553,7 @@ func (s *SstpService) writeChapSecrets(inbound *model.Inbound) error {
 			continue
 		}
 		if err := ValidateVpnUsername(client.ID); err != nil {
-			logger.Warningf("openconnect inbound %d: skipping unsafe username %q: %v", inbound.Id, client.ID, err)
+			logger.Warningf("SSTP inbound %d: skipping unsafe username %q: %v", inbound.Id, client.ID, err)
 			continue
 		}
 		pool, ok := poolByUser[client.ID]
