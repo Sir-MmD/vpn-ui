@@ -16,6 +16,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpncharon"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnpppauth"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
@@ -146,6 +147,9 @@ func (s *L2tpService) GenerateAllConfigs() error {
 	}
 	if err := vpnpppauth.Write(); err != nil {
 		return err
+	}
+	if vpncharon.Available() {
+		return s.writeL2tpSwanctl(inbounds)
 	}
 	return s.GenerateIPsecConfig(inbounds)
 }

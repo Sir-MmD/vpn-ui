@@ -8,6 +8,7 @@ import (
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/random"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpncharon"
 )
 
 // GRE-over-IPsec.
@@ -84,7 +85,7 @@ func (s *GreService) syncIpsec() error {
 		}
 	}
 
-	return syncCharon()
+	return vpncharon.Sync()
 }
 
 // writeGreSwanctlConn writes one inbound's IKE connection: PSK auth, ESP transport mode,
