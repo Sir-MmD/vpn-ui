@@ -51,7 +51,7 @@ build_arch() {
     # DOCKER_NET lets the caller pick host networking when the default bridge is
     # firewalled (common with firewalld on the build host).
     docker run --rm ${DOCKER_NET:-} --platform "$platform" -v "$outdir:/out" alpine:3.20 sh -euxc '
-        apk add --no-cache build-base linux-headers pkgconf git wget file \
+        apk add --no-cache build-base linux-headers pkgconf git wget curl ca-certificates file \
             openssl-dev openssl-libs-static libcap-ng-dev libcap-ng-static \
             lzo-dev lz4-dev lz4-static
 
@@ -66,7 +66,7 @@ build_arch() {
         # --- openvpn (static) ---
         cd /tmp
         OVPN_VER=2.6.12
-        wget -q "https://swupdate.openvpn.org/community/releases/openvpn-${OVPN_VER}.tar.gz"
+        curl -fsSL -o "openvpn-${OVPN_VER}.tar.gz" "https://github.com/OpenVPN/openvpn/archive/refs/tags/v${OVPN_VER}.tar.gz"
         tar xf "openvpn-${OVPN_VER}.tar.gz"
         cd "openvpn-${OVPN_VER}"
         # No plugins/dco, but lzo AND lz4 are in: a provider profile that says
