@@ -103,6 +103,7 @@ func init() {
 	Register(Definition{
 		Protocol: model.OpenVPN, Name: "OpenVPN", Description: "OpenVPN TLS server with per-account profiles.",
 		DefaultPort: 1194, Inbound: true, Outbound: true, Backend: "daemon", NeedsRoot: true,
+		Ready:            true,
 		ValidateSettings: validateOpenVPN,
 	})
 	Register(Definition{

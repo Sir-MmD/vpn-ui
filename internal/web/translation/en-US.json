@@ -308,6 +308,24 @@
       "timeRange": "Time range"
     },
     "inbounds": {
+      "openvpn": {
+        "clients": "Clients",
+        "addClient": "Add client",
+        "username": "Username",
+        "accountEmail": "Account email",
+        "certsGenerated": "Certificates generated.",
+        "certsReady": "CA and server certificates are configured.",
+        "certsMissing": "Generate the CA and server certificates before creating this inbound.",
+        "generateCerts": "Generate certificates",
+        "tcpPort": "TCP port",
+        "separatePorts": "Separate TCP port",
+        "dns1": "DNS 1",
+        "dns2": "DNS 2",
+        "friendlyName": "Profile name",
+        "tlsCryptMissing": "TLS-Crypt is enabled but has no key. Generate certificates or turn TLS-Crypt off.",
+        "ciphers": "Data ciphers",
+        "cipherHint": "Ordered cipher preference; the first is the legacy fallback."
+      },
       "gre": {
         "peers": "Peers",
         "addPeer": "Add peer",

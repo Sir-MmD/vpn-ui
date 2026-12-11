@@ -5,8 +5,10 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
@@ -896,9 +898,17 @@ func (s *OpenVpnService) RestartServices() error {
 			}
 			desired[name] = true
 			confPath := fmt.Sprintf("%s/server-%s.conf", dir, proto)
+			hash := ovpnFileHash(confPath)
+			if hash != "" && procMgr.IsRunning(name) {
+				if prev, ok := ovpnAppliedConfig.Load(name); ok && prev == hash {
+					continue
+				}
+			}
 			args := []string{"--suppress-timestamps", "--config", confPath}
 			if err := procMgr.Start(name, bin, args, nil, dir); err != nil {
 				logger.Warning("OpenVPN: failed to start", name, err)
+			} else {
+				ovpnAppliedConfig.Store(name, hash)
 			}
 		}
 	}
@@ -916,6 +926,20 @@ func (s *OpenVpnService) RestartServices() error {
 // StopServices stops all OpenVPN child processes.
 func (s *OpenVpnService) StopServices() {
 	procMgr.StopByPrefix("openvpn-server-")
+	for _, name := range procMgr.namesWithPrefix("openvpn-server-") {
+		ovpnAppliedConfig.Delete(name)
+	}
+}
+
+var ovpnAppliedConfig sync.Map
+
+func ovpnFileHash(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
 }
 
 // GenerateClientConfig builds the .ovpn client config content for an inbound/protocol.

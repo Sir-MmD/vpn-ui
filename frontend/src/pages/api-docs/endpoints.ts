@@ -3376,6 +3376,14 @@ export const sections: readonly Section[] = [
         summary: 'Validate an inbound settings object for a custom protocol.',
         params: [{ name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug, e.g. gre.' }],
       },
+      {
+        method: 'POST',
+        path: '/panel/api/protocols/:slug/certificates',
+        summary: 'Generate a self-signed OpenVPN CA, server certificate and tls-crypt key.',
+        params: [
+          { name: 'slug', in: 'path', type: 'string', desc: 'Protocol slug; currently openvpn.' },
+        ],
+      },
     ],
   },
 

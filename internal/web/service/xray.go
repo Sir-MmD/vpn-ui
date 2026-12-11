@@ -22,6 +22,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
@@ -225,6 +226,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		// paired dokodemo-door bridge that TPROXY redirects the inner traffic to.
 		if inbound.Protocol == model.GRE {
 			if cfg := vpngre.DokodemoConfig(inbound); cfg != nil {
+				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
+			}
+			continue
+		}
+		if inbound.Protocol == model.OpenVPN {
+			if cfg := vpnopenvpn.DokodemoConfig(inbound); cfg != nil {
 				xrayConfig.InboundConfigs = append(xrayConfig.InboundConfigs, *cfg)
 			}
 			continue

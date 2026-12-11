@@ -6,6 +6,7 @@ import (
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 
 	"github.com/gin-gonic/gin"
@@ -25,6 +26,7 @@ func (a *ProtocolController) initRouter(g *gin.RouterGroup) {
 	g.GET("/:slug", a.get)
 	g.GET("/:slug/status", a.status)
 	g.POST("/:slug/validate", a.validate)
+	g.POST("/:slug/certificates", a.certificates)
 }
 
 func (a *ProtocolController) list(c *gin.Context) {
@@ -40,12 +42,30 @@ func (a *ProtocolController) get(c *gin.Context) {
 	jsonObj(c, def, nil)
 }
 
-func (a *ProtocolController) status(c *gin.Context) {
-	if model.Protocol(c.Param("slug")) != model.GRE {
-		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
+func (a *ProtocolController) certificates(c *gin.Context) {
+	if model.Protocol(c.Param("slug")) != model.OpenVPN {
+		pureJsonMsg(c, http.StatusNotFound, false, "certificate generation is only available for OpenVPN")
 		return
 	}
-	jsonObj(c, vpngre.RuntimeStatus(), nil)
+	ca, caKey, cert, key, tc, err := (&vpnopenvpn.OpenVpnService{}).GenerateSelfSignedCA()
+	if err != nil {
+		pureJsonMsg(c, http.StatusInternalServerError, false, err.Error())
+		return
+	}
+	jsonObj(c, gin.H{
+		"caCert": ca, "caKey": caKey, "serverCert": cert, "serverKey": key, "tlsCrypt": tc,
+	}, nil)
+}
+
+func (a *ProtocolController) status(c *gin.Context) {
+	switch model.Protocol(c.Param("slug")) {
+	case model.GRE:
+		jsonObj(c, vpngre.RuntimeStatus(), nil)
+	case model.OpenVPN:
+		jsonObj(c, vpnopenvpn.RuntimeStatus(), nil)
+	default:
+		pureJsonMsg(c, http.StatusNotFound, false, "no runtime status for this protocol")
+	}
 }
 
 // validate lets the inbound form check settings before a save. It accepts either

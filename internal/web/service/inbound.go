@@ -27,6 +27,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/util/netsafe"
 	wgutil "github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpnproto"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
@@ -1553,6 +1554,9 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 		if err := vpngre.SyncClientsTx(tx, inbound); err != nil {
 			return err
 		}
+		if err := vpnopenvpn.SyncClientsTx(tx, inbound); err != nil {
+			return err
+		}
 		// Embedded AmneziaWG owns a relay port derived from its local row id.
 		if inbound.NodeID == nil && inbound.Protocol == model.AmneziaWG && !amneziawgKernelMode(inbound) {
 			if self := amneziawgnetSocksSelfConflict(inbound, inbound.Id); self != "" {
@@ -2406,6 +2410,9 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 			return err
 		}
 		if err := vpngre.SyncClientsTx(tx, oldInbound); err != nil {
+			return err
+		}
+		if err := vpnopenvpn.SyncClientsTx(tx, oldInbound); err != nil {
 			return err
 		}
 		// A master's running fallback was built from this child's listen, port and PROXY flag;

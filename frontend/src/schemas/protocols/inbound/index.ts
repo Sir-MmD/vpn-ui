@@ -7,6 +7,7 @@ import { HysteriaInboundSettingsSchema } from './hysteria';
 import { MasqueInboundSettingsSchema } from './masque';
 import { MixedInboundSettingsSchema } from './mixed';
 import { MtprotoInboundSettingsSchema } from './mtproto';
+import { OpenVpnInboundSettingsSchema } from './openvpn';
 import { ShadowsocksInboundSettingsSchema } from './shadowsocks';
 import { TrojanInboundSettingsSchema } from './trojan';
 import { TuicInboundSettingsSchema } from './tuic';
@@ -23,6 +24,7 @@ export * from './hysteria';
 export * from './masque';
 export * from './mixed';
 export * from './mtproto';
+export * from './openvpn';
 export * from './shadowsocks';
 export * from './trojan';
 export * from './tuic';
@@ -45,6 +47,7 @@ export const InboundSettingsSchema = z.discriminatedUnion('protocol', [
   z.object({ protocol: z.literal('wireguard'), settings: WireguardInboundSettingsSchema }),
   z.object({ protocol: z.literal('hysteria'), settings: HysteriaInboundSettingsSchema }),
   z.object({ protocol: z.literal('gre'), settings: GreInboundSettingsSchema }),
+  z.object({ protocol: z.literal('openvpn'), settings: OpenVpnInboundSettingsSchema }),
   z.object({ protocol: z.literal('http'), settings: HttpInboundSettingsSchema }),
   z.object({ protocol: z.literal('mixed'), settings: MixedInboundSettingsSchema }),
   z.object({ protocol: z.literal('tunnel'), settings: TunnelInboundSettingsSchema }),

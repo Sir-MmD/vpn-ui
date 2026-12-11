@@ -15,8 +15,11 @@ phase can land and be tested independently.
 - Phase 7e: pending (privileged netns smoke test and GRE traffic accounting).
 - Phase 8a: done (OpenVPN settings, self-signed CA/tls-crypt, server config,
   client `.ovpn` generation, external-proxy remotes; tests).
-- Phase 8b: pending (daemon lifecycle, auth/lease hooks, accounting).
-- Phase 8c: pending (OpenVPN inbound form).
+- Phase 8b: done (process supervisor, static client IPs, local auth hook,
+  nft/TPROXY renderer, runtime/job, Xray dokodemo bridge, client projection).
+- Phase 8c: done (certificate-generation API and OpenVPN inbound form).
+- Phase 8d: pending (privileged live daemon/traffic test; dynamic K>=2 leases
+  and external-proxy editor).
 - Phases 9–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE

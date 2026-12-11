@@ -20063,6 +20063,47 @@
         }
       }
     },
+    "/panel/api/protocols/{slug}/certificates": {
+      "post": {
+        "tags": [
+          "Admins, Resellers & Custom Protocols"
+        ],
+        "summary": "Generate a self-signed OpenVPN CA, server certificate and tls-crypt key.",
+        "operationId": "post_panel_api_protocols_slug_certificates",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Protocol slug; currently openvpn.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ws": {
       "get": {
         "tags": [

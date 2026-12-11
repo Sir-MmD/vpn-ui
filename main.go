@@ -166,6 +166,7 @@ func runWebServer() {
 	// GRE is daemon-less; bring its netdevs/nft path up in the background so a
 	// slow sysctl/nft call cannot delay the panel listener.
 	go vpngre.Init()
+	go vpnopenvpn.Init()
 
 	server := web.NewServer(sub.NewLinkProvider())
 	global.SetWebServer(server)

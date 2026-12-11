@@ -310,6 +310,7 @@ const (
 	cadenceAmneziaWG     = "@every 10s"
 	cadenceTuic          = "@every 10s"
 	cadenceGRE           = "@every 10s"
+	cadenceOpenVPN       = "@every 10s"
 	cadenceClientIPScan  = "@every 10s"
 	cadenceNodeHeartbeat = "@every 5s"
 	cadenceNodeTraffic   = "@every 5s"
@@ -365,6 +366,12 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	greJob := job.NewGreJob()
 	_, _ = s.cron.AddJob(cadenceGRE, greJob)
 	go greJob.Run()
+
+	// OpenVPN is daemon-backed: reconcile configs, nft/TPROXY and the supervised
+	// processes. Unchanged configs keep their process running.
+	openvpnJob := job.NewOpenVpnJob()
+	_, _ = s.cron.AddJob(cadenceOpenVPN, openvpnJob)
+	go openvpnJob.Run()
 
 	// check client ips from log file every 10 sec
 	_, _ = s.cron.AddJob(cadenceClientIPScan, job.NewCheckClientIpJob())

@@ -10,6 +10,7 @@ import {
   type MasqueInboundSettings,
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
+import type { OpenVpnInboundSettings } from '@/schemas/protocols/inbound/openvpn';
 import type { MtprotoClient, MtprotoInboundSettings } from '@/schemas/protocols/inbound/mtproto';
 import type {
   ShadowsocksClient,
@@ -387,7 +388,41 @@ export type AnyInboundSettings =
   | AmneziawgInboundSettings
   | TuicInboundSettings
   | MasqueInboundSettings
-  | GreInboundSettings;
+  | GreInboundSettings
+  | OpenVpnInboundSettings;
+
+export function createDefaultOpenVpnInboundSettings(): OpenVpnInboundSettings {
+  return {
+    udpEnable: true,
+    tcpEnable: false,
+    tcpPort: 0,
+    separatePorts: null,
+    dns1: '8.8.8.8',
+    dns2: '8.8.4.4',
+    mtu: 0,
+    caCert: '',
+    caKey: '',
+    serverCert: '',
+    serverKey: '',
+    tlsCrypt: '',
+    tlsUseFile: false,
+    caCertFile: '',
+    serverCertFile: '',
+    serverKeyFile: '',
+    tlsCryptFile: '',
+    tlsCryptEnable: true,
+    friendlyName: '',
+    cipherMode: 'new',
+    ciphers: ['AES-256-GCM', 'AES-128-GCM', 'CHACHA20-POLY1305'],
+    externalProxy: [],
+    clientToClient: false,
+    crossInbound: false,
+    userLimit: null,
+    userLimitStrategy: 'accept',
+    ipRanges: [],
+    clients: [],
+  };
+}
 
 export function createDefaultGreInboundSettings(): GreInboundSettings {
   return {
@@ -439,6 +474,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultMasqueInboundSettings();
     case 'gre':
       return createDefaultGreInboundSettings();
+    case 'openvpn':
+      return createDefaultOpenVpnInboundSettings();
     default:
       return null;
   }
