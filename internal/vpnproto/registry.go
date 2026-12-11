@@ -150,10 +150,14 @@ func init() {
 	Register(Definition{
 		Protocol: model.AnyTLS, Name: "AnyTLS", Description: "AnyTLS served by the patched Xray core.",
 		DefaultPort: 443, Inbound: true, Outbound: true, Backend: "xray", NeedsRoot: false,
+		Ready:            true,
+		ValidateSettings: validateAnyTLS,
 	})
 	Register(Definition{
 		Protocol: model.Naive, Name: "NaiveProxy", Description: "NaiveProxy served by the patched Xray core.",
 		DefaultPort: 443, Inbound: true, Outbound: true, Backend: "xray", NeedsRoot: false,
+		Ready:            true,
+		ValidateSettings: validateNaive,
 	})
 }
 
@@ -167,6 +171,58 @@ func validateOpenVPN(settings map[string]any) error {
 		default:
 			return fmt.Errorf("OpenVPN proto %q must be udp or tcp", proto)
 		}
+	}
+	return nil
+}
+
+func validateAnyTLS(settings map[string]any) error {
+	clients, _ := settings["clients"].([]any)
+	passwords := map[string]bool{}
+	for i, raw := range clients {
+		client, _ := raw.(map[string]any)
+		password, _ := client["password"].(string)
+		if strings.TrimSpace(password) == "" {
+			return fmt.Errorf("AnyTLS client %d has an empty password", i+1)
+		}
+		if passwords[password] {
+			return fmt.Errorf("AnyTLS password is duplicated; passwords are the only account identity")
+		}
+		passwords[password] = true
+	}
+	return nil
+}
+
+func validateNaive(settings map[string]any) error {
+	if network, ok := settings["network"].(string); ok {
+		switch network {
+		case "", "tcp", "udp", "tcp,udp":
+		default:
+			return fmt.Errorf("Naive network %q must be tcp, udp or tcp,udp", network)
+		}
+	}
+	clients, _ := settings["clients"].([]any)
+	usernames := map[string]bool{}
+	for i, raw := range clients {
+		client, _ := raw.(map[string]any)
+		password, _ := client["password"].(string)
+		if strings.TrimSpace(password) == "" {
+			return fmt.Errorf("Naive client %d has an empty password", i+1)
+		}
+		email, _ := client["email"].(string)
+		username, _ := client["naiveUsername"].(string)
+		if strings.TrimSpace(username) == "" {
+			username = email
+		}
+		if strings.TrimSpace(username) == "" {
+			return fmt.Errorf("Naive client %d has no username and no account email", i+1)
+		}
+		if strings.ContainsAny(username, " \t\r\n:") {
+			return fmt.Errorf("Naive username %q cannot contain whitespace or ':'", username)
+		}
+		if usernames[username] {
+			return fmt.Errorf("Naive username %q is duplicated", username)
+		}
+		usernames[username] = true
 	}
 	return nil
 }

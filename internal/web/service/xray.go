@@ -376,6 +376,19 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 				if c.Password != "" {
 					entry["password"] = c.Password
 				}
+			case model.AnyTLS:
+				if c.Password != "" {
+					entry["password"] = c.Password
+				}
+			case model.Naive:
+				if c.Password != "" {
+					entry["password"] = c.Password
+				}
+				username := c.NaiveUsername
+				if username == "" {
+					username = c.Email
+				}
+				entry["username"] = username
 			case model.WireGuard:
 				if inboundClient, ok := wireguardClientsByEmail[strings.ToLower(strings.TrimSpace(c.Email))]; ok {
 					c.AllowedIPs = inboundClient.AllowedIPs

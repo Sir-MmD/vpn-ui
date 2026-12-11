@@ -11,7 +11,9 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { OpenConnectInboundSettings } from '@/schemas/protocols/inbound/openconnect';
+import type { AnyTlsInboundSettings } from '@/schemas/protocols/inbound/anytls';
 import type { Ikev2InboundSettings } from '@/schemas/protocols/inbound/ikev2';
+import type { NaiveInboundSettings } from '@/schemas/protocols/inbound/naive';
 import type { SshInboundSettings } from '@/schemas/protocols/inbound/ssh';
 import type { L2tpInboundSettings } from '@/schemas/protocols/inbound/l2tp';
 import type { PptpInboundSettings } from '@/schemas/protocols/inbound/pptp';
@@ -401,7 +403,24 @@ export type AnyInboundSettings =
   | PptpInboundSettings
   | L2tpInboundSettings
   | Ikev2InboundSettings
-  | SshInboundSettings;
+  | SshInboundSettings
+  | AnyTlsInboundSettings
+  | NaiveInboundSettings;
+
+export function createDefaultAnyTlsInboundSettings(): AnyTlsInboundSettings {
+  return {
+    paddingScheme: [],
+    clients: [],
+  };
+}
+
+export function createDefaultNaiveInboundSettings(): NaiveInboundSettings {
+  return {
+    network: 'tcp',
+    masquerade: { type: '404', file: '', url: '', string: '' },
+    clients: [],
+  };
+}
 
 export function createDefaultSshInboundSettings(): SshInboundSettings {
   return {
@@ -603,6 +622,10 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultIkev2InboundSettings();
     case 'ssh':
       return createDefaultSshInboundSettings();
+    case 'anytls':
+      return createDefaultAnyTlsInboundSettings();
+    case 'naive':
+      return createDefaultNaiveInboundSettings();
     default:
       return null;
   }

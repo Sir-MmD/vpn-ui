@@ -8,7 +8,9 @@ import { MasqueInboundSettingsSchema } from './masque';
 import { MixedInboundSettingsSchema } from './mixed';
 import { MtprotoInboundSettingsSchema } from './mtproto';
 import { OpenConnectInboundSettingsSchema } from './openconnect';
+import { AnyTlsInboundSettingsSchema } from './anytls';
 import { Ikev2InboundSettingsSchema } from './ikev2';
+import { NaiveInboundSettingsSchema } from './naive';
 import { SshInboundSettingsSchema } from './ssh';
 import { L2tpInboundSettingsSchema } from './l2tp';
 import { PptpInboundSettingsSchema } from './pptp';
@@ -31,7 +33,9 @@ export * from './masque';
 export * from './mixed';
 export * from './mtproto';
 export * from './openconnect';
+export * from './anytls';
 export * from './ikev2';
+export * from './naive';
 export * from './ssh';
 export * from './l2tp';
 export * from './pptp';
@@ -64,6 +68,8 @@ export const InboundSettingsSchema = z.discriminatedUnion('protocol', [
   z.object({ protocol: z.literal('sstp'), settings: SstpInboundSettingsSchema }),
   z.object({ protocol: z.literal('pptp'), settings: PptpInboundSettingsSchema }),
   z.object({ protocol: z.literal('l2tp'), settings: L2tpInboundSettingsSchema }),
+  z.object({ protocol: z.literal('anytls'), settings: AnyTlsInboundSettingsSchema }),
+  z.object({ protocol: z.literal('naive'), settings: NaiveInboundSettingsSchema }),
   z.object({ protocol: z.literal('ikev2'), settings: Ikev2InboundSettingsSchema }),
   z.object({ protocol: z.literal('ssh'), settings: SshInboundSettingsSchema }),
   z.object({ protocol: z.literal('http'), settings: HttpInboundSettingsSchema }),

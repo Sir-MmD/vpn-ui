@@ -925,6 +925,21 @@
         "userLimitOverride": "Device limit override",
         "externalProxy": "External proxy endpoints",
         "addProxy": "Add endpoint"
+      },
+      "anytls": {
+        "paddingScheme": "Padding scheme"
+      },
+      "naive": {
+        "network": "Network",
+        "masquerade": "Masquerade",
+        "username": "Username",
+        "masq404": "404 Not Found",
+        "masqFile": "Static files",
+        "masqProxy": "Reverse proxy",
+        "masqString": "Fixed string",
+        "directory": "Directory",
+        "upstream": "Upstream URL",
+        "body": "Response body"
       }
     },
     "clients": {

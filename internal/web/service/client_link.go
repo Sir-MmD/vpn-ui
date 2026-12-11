@@ -653,6 +653,82 @@ func (s *ClientService) validateProtocolClients(tx *gorm.DB, protocol model.Prot
 		return s.validateTuicIdentities(tx, inboundID, changed, detached, prune)
 	case model.MASQUE:
 		return validateMasqueEmails(changed)
+	case model.AnyTLS:
+		return s.validateAnyTLSIdentities(tx, inboundID, changed, detached, prune)
+	case model.Naive:
+		return s.validateNaiveIdentities(tx, inboundID, changed, detached, prune)
+	}
+	return nil
+}
+
+// candidateClients returns the post-write client set for validators that need
+// to check uniqueness across both the changed rows and the untouched ones.
+func (s *ClientService) candidateClients(tx *gorm.DB, inboundID int, changed []model.Client, detached []string, prune bool) ([]model.Client, error) {
+	if prune {
+		return changed, nil
+	}
+	current, err := s.ListForInbound(tx, inboundID)
+	if err != nil {
+		return nil, err
+	}
+	excluded := make(map[string]bool)
+	for _, c := range changed {
+		excluded[c.Email] = true
+	}
+	for _, email := range detached {
+		excluded[email] = true
+	}
+	out := append([]model.Client(nil), changed...)
+	for _, c := range current {
+		if !excluded[c.Email] {
+			out = append(out, c)
+		}
+	}
+	return out, nil
+}
+
+func (s *ClientService) validateAnyTLSIdentities(tx *gorm.DB, inboundID int, changed []model.Client, detached []string, prune bool) error {
+	clients, err := s.candidateClients(tx, inboundID, changed, detached, prune)
+	if err != nil {
+		return err
+	}
+	passwords := map[string]bool{}
+	for _, c := range clients {
+		if c.Password == "" {
+			return fmt.Errorf("AnyTLS: client %q has an empty password", c.Email)
+		}
+		if passwords[c.Password] {
+			return fmt.Errorf("AnyTLS: password is duplicated; passwords are the only account identity")
+		}
+		passwords[c.Password] = true
+	}
+	return nil
+}
+
+func (s *ClientService) validateNaiveIdentities(tx *gorm.DB, inboundID int, changed []model.Client, detached []string, prune bool) error {
+	clients, err := s.candidateClients(tx, inboundID, changed, detached, prune)
+	if err != nil {
+		return err
+	}
+	usernames := map[string]bool{}
+	for _, c := range clients {
+		if c.Password == "" {
+			return fmt.Errorf("Naive: client %q has an empty password", c.Email)
+		}
+		username := strings.TrimSpace(c.NaiveUsername)
+		if username == "" {
+			username = strings.TrimSpace(c.Email)
+		}
+		if username == "" {
+			return fmt.Errorf("Naive: client has no username and no account email")
+		}
+		if strings.ContainsAny(username, " \t\r\n:") {
+			return fmt.Errorf("Naive: username %q cannot contain whitespace or ':'", username)
+		}
+		if usernames[username] {
+			return fmt.Errorf("Naive: username %q is duplicated", username)
+		}
+		usernames[username] = true
 	}
 	return nil
 }

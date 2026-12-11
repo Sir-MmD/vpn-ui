@@ -73,8 +73,10 @@ import {
   GreFields,
   OpenConnectFields,
   OpenVpnFields,
+  AnyTlsFields,
   Ikev2Fields,
   L2tpFields,
+  NaiveFields,
   PptpFields,
   SshFields,
   SstpFields,
@@ -926,6 +928,8 @@ export default function InboundFormModal({
       {protocol === Protocols.L2TP && <L2tpFields />}
       {protocol === Protocols.IKEV2 && <Ikev2Fields />}
       {protocol === Protocols.SSH && <SshFields />}
+      {protocol === Protocols.ANYTLS && <AnyTlsFields />}
+      {protocol === Protocols.NAIVE && <NaiveFields />}
 
       {protocol === Protocols.MASQUE && <MasqueSettingsFields />}
 
@@ -1328,6 +1332,8 @@ export default function InboundFormModal({
                     Protocols.L2TP,
                     Protocols.IKEV2,
                     Protocols.SSH,
+                    Protocols.ANYTLS,
+                    Protocols.NAIVE,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||

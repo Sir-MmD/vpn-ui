@@ -47,8 +47,12 @@ phase can land and be tested independently.
 - Phase 11a: done (SSH: in-process ed25519 gateway, live DB auth, per-account
   User Limit with accept/reject, direct-tcpip through the loopback socks inbound,
   badvpn-udpgw UDP relay, byte accounting, client projection, status and UI).
-- Phase 11b: pending (AnyTLS/NaiveProxy: rebase the patched Xray fork onto the
-  3.12.0 core and wire it into the bundle).
+- Phase 11b: done (AnyTLS/NaiveProxy: ported the core build script, built the
+  patched Sir-MmD fork, embedded it in corebundle, and added panel account
+  projection, validation, forms and links; both configs validate against the
+  real core).
+- Phase 11c: pending (privileged end-to-end AnyTLS/Naive client traffic test
+  and signed release builds for arm64).
 - Phases 12–14: pending.
 
 ## Phase 7 — Runtime accounting + GRE
