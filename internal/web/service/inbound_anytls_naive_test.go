@@ -2,6 +2,10 @@ package service
 
 import (
 	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
@@ -47,6 +51,7 @@ func TestGetXrayConfig_EmitsAnyTLSClients(t *testing.T) {
 	if client["password"] != "anytls-pass" {
 		t.Fatalf("AnyTLS password = %v", client["password"])
 	}
+	assertForkCoreAccepts(t, in.Tag, cfg)
 }
 
 func TestGetXrayConfig_EmitsNaiveUsername(t *testing.T) {
@@ -72,4 +77,45 @@ func TestGetXrayConfig_EmitsNaiveUsername(t *testing.T) {
 	if client["username"] != "ivy" || client["password"] != "naive-pass" {
 		t.Fatalf("Naive client = %v", client)
 	}
+	assertForkCoreAccepts(t, in.Tag, cfg)
+}
+
+// assertForkCoreAccepts runs the emitted inbound through the real patched core
+// (when its built binary is present). The stock xray-core Go module cannot build
+// anytls/naive configs, so this is the only honest acceptance check for them.
+func assertForkCoreAccepts(t *testing.T, tag string, cfg *xray.Config) {
+	t.Helper()
+	bin, err := filepath.Abs(filepath.Join("..", "..", "corebundle", "core", runtime.GOARCH, "xray"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(bin); err != nil {
+		t.Skipf("patched core binary not built at %s", bin)
+	}
+	for i := range cfg.InboundConfigs {
+		if cfg.InboundConfigs[i].Tag != tag {
+			continue
+		}
+		full := map[string]any{
+			"log":      map[string]any{"loglevel": "warning"},
+			"inbounds": []any{cfg.InboundConfigs[i]},
+			"outbounds": []any{
+				map[string]any{"protocol": "freedom"},
+			},
+		}
+		raw, err := json.Marshal(full)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(t.TempDir(), "config.json")
+		if err := os.WriteFile(path, raw, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command(bin, "run", "-test", "-c", path).CombinedOutput()
+		if err != nil {
+			t.Fatalf("patched core rejected %s: %v\n%s", tag, err, out)
+		}
+		return
+	}
+	t.Fatalf("inbound %s not found in the generated config", tag)
 }
