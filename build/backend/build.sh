@@ -77,6 +77,7 @@ build_arch() {
         # the deps configure would otherwise take dynamically: pkg-config reports
         # the SHARED lzo/lz4, and -all-static then has nothing to link.
         # libtool strips a plain -static, so pass -all-static at make.
+        autoreconf -i >/dev/null 2>&1
         ./configure --enable-lzo --enable-lz4 --disable-plugins --disable-dco --disable-unit-tests \
             OPENSSL_LIBS="-l:libssl.a -l:libcrypto.a" \
             LIBCAPNG_CFLAGS=" " LIBCAPNG_LIBS="-l:libcap-ng.a" \
