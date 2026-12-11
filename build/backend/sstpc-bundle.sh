@@ -58,7 +58,7 @@ rm -rf "$DEST"
 # which is where sstp-client reads the plugin ABI version from. ppp itself is
 # here for the load self-check at the bottom.
 apk add --no-cache \
-    build-base linux-headers pkgconf wget file \
+    build-base linux-headers pkgconf wget file bzip2 \
     autoconf automake libtool \
     openssl-dev openssl-libs-static \
     libevent-dev libevent-static \
@@ -78,8 +78,10 @@ echo "== building against ppp $PPP_VER (must match pppd-bundle.sh) =="
 # The project moved off SourceForge; GitLab is the only place 1.0.20 exists, and
 # a GitLab archive is a git snapshot with no ./configure, hence autogen.sh.
 cd /tmp
-wget -q "https://gitlab.com/sstp-project/sstp-client/-/archive/${SSTP_VER}/sstp-client-${SSTP_VER}.tar.gz" -O sstp-client.tar.gz
-tar xf sstp-client.tar.gz
+# GitLab refuses some build networks (403); Debian's orig tarball is the same
+# upstream release and carries autogen.sh.
+wget -q "https://deb.debian.org/debian/pool/main/s/sstp-client/sstp-client_${SSTP_VER}.orig.tar.bz2" -O sstp-client.tar.bz2
+tar xjf sstp-client.tar.bz2
 cd "sstp-client-${SSTP_VER}"
 ./autogen.sh >/dev/null 2>&1
 
