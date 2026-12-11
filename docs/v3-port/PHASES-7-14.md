@@ -1,0 +1,78 @@
+# Phases 7–14: protocol data planes and release work
+
+Phases 0–6 delivered the v3.12.0 base, multi-admin/reseller backend, account
+model, migration tool, management UI, protocol registry, bundle foundation and
+a green `make verify`. The remaining work is split into vertical slices so each
+phase can land and be tested independently.
+
+## Phase 7 — Runtime accounting + GRE
+
+- Port `rbridge` (the non-RADIUS accounting adapter contract) into the v3 tree.
+- Port the address-pool helpers GRE needs (`computeVpnClientIP`,
+  `pppSubnetsOrDefault`, `vpnAccountBlock`, `slotOr`, `wgcEffectiveK`, `log2i`,
+  `nextPow2`).
+- Port `GreService` / `greLearner` into `internal/vpngre` with explicit
+  dependencies instead of vpn-ui's global service layer.
+- Add a GRE-only nftables applier (TPROXY, forwarding, counters, disabled
+  account drops) rather than porting the whole generic nft service first.
+- Wire GRE into 3.x:
+  - dokodemo-door bridge in `XrayService.GetXrayConfig`
+  - reconcile job on the 3.x cron
+  - inbound lifecycle hooks
+  - `GET /panel/api/protocols/gre/status`
+  - GRE settings form in the custom-protocol UI
+- Mark the GRE registry definition `ready: true` only after the e2e smoke test.
+- Tests: planner unit tests, address allocation tests, nft renderer tests;
+  privileged smoke test for `ip_gre` + TPROXY.
+
+## Phase 8 — OpenVPN
+
+- Port server config generation, client profile/`.ovpn` export, certificate
+  handling, management-interface lease tracking and accounting.
+- Use `internal/backend`'s bundled OpenVPN + systemd template.
+- Inbound + outbound variants, subscriptions and UI.
+
+## Phase 9 — OpenConnect + SSTP
+
+- Port ocserv and accel-ppp config/lifecycle, certificate and auth handling,
+  accounting and daemon job.
+- Inbound/outbound, subscriptions and UI.
+
+## Phase 10 — L2TP/PPTP + IKEv2
+
+- Port xl2tpd/pppd/libreswan/strongSwan lifecycle, IPsec pairing, RADIUS
+  bridge, certificates and accounting.
+- Inbound/outbound, subscriptions and UI.
+
+## Phase 11 — SSH + AnyTLS/NaiveProxy
+
+- Port the SSH server, SOCKS/UDP gateway and outbound.
+- Rebase `Sir-MmD/Xray-core` to the 3.12.0 Xray version, keep AnyTLS/NaiveProxy,
+  drop the TUIC patch, and wire the patched core into `internal/corebundle`.
+- Subscriptions and UI.
+
+## Phase 12 — SSL/ACME manager
+
+- Port the file-based certificate store, ACME issuance, Cloudflare/bare-IP
+  flows, adoption, renewals, nickname and consumers.
+- React SSL manager page and the inbound certificate picker.
+- Renewal job and hot reload.
+
+## Phase 13 — Release/install/update pipeline
+
+- Build the React bundle, Go binary, patched Xray and daemon/client assets into
+  one release.
+- Adapt `install.sh`, `update.sh`, `x-ui.sh`, systemd units and Docker.
+- Port the uninstall ownership rules and upgrade path from vpn-ui 1.9.4.
+
+## Phase 14 — Protocol e2e harness + final QA
+
+- Port the vpn-ui protocol harness to the v3 tree.
+- Privileged tests for every data plane, plus Xray/node e2e.
+- Full `make verify`, migration upgrade test, and the final full PR.
+
+## Commit convention
+
+Each sub-phase is a commit: `phase 7a: ...`, `phase 7b: ...`, and so on. The
+`v3-port` branch is pushed after every sub-phase; the full draft PR #90 tracks
+the branch.
