@@ -29,6 +29,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/tunnelmonitor"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/sys"
 	"github.com/mhsanaei/3x-ui/v3/internal/vpngre"
+	"github.com/mhsanaei/3x-ui/v3/internal/vpnopenvpn"
 	"github.com/mhsanaei/3x-ui/v3/internal/web"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/global"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
@@ -806,6 +807,16 @@ func main() {
 		for _, warning := range report.Warnings {
 			fmt.Println("  warning:", warning)
 		}
+	case "openvpn-auth":
+		if err := database.InitDB(config.GetDBPath()); err != nil {
+			fmt.Fprintln(os.Stderr, "openvpn-auth: init database:", err)
+			os.Exit(1)
+		}
+		os.Exit(vpnopenvpn.HandleAuth(os.Args[2:]))
+	case "openvpn-connect":
+		os.Exit(vpnopenvpn.HandleConnect(os.Args[2:]))
+	case "openvpn-disconnect":
+		os.Exit(vpnopenvpn.HandleDisconnect(os.Args[2:]))
 	case "setting":
 		err := settingCmd.Parse(os.Args[2:])
 		if err != nil {

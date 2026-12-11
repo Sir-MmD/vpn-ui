@@ -23,35 +23,6 @@ type NftApplier interface {
 // yet; the field exists so the config generation code matches the original API.
 type RadiusService struct{}
 
-// procManager is an inert daemon supervisor for Phase 8a. Phase 8b replaces it
-// with the real process manager (or systemd units).
-type procManager struct{}
-
-func (m *procManager) Start(name, bin string, args, env []string, dir string) error {
-	_ = name
-	_ = bin
-	_ = args
-	_ = env
-	_ = dir
-	return nil
-}
-
-func (m *procManager) Stop(name string) error {
-	_ = name
-	return nil
-}
-
-func (m *procManager) StopByPrefix(prefix string) {
-	_ = prefix
-}
-
-func (m *procManager) namesWithPrefix(prefix string) []string {
-	_ = prefix
-	return nil
-}
-
-var procMgr = &procManager{}
-
 func migrateFromSystemd() {}
 
 // daemonBin resolves a bundled daemon (preferred) or a host binary from PATH.

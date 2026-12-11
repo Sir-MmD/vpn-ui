@@ -32,6 +32,8 @@ type OpenVpnService struct {
 	nftService    NftApplier
 	radiusService *RadiusService
 	radiusSecret  string
+	// configRoot is /etc/openvpn in production; tests point it at a temp dir.
+	configRoot string
 }
 
 // openvpnSettings represents the OpenVPN-specific settings stored in the inbound's Settings JSON.
@@ -359,7 +361,11 @@ func (s *OpenVpnService) parseSettings(inbound *model.Inbound) (*openvpnSettings
 
 // configDir returns the directory for an OpenVPN inbound's config/cert files.
 func (s *OpenVpnService) configDir(inboundId int) string {
-	return fmt.Sprintf("/etc/openvpn/server-%d", inboundId)
+	root := s.configRoot
+	if root == "" {
+		root = "/etc/openvpn"
+	}
+	return fmt.Sprintf("%s/server-%d", root, inboundId)
 }
 
 // ovpnBlockFor returns the network address and prefix length of an OpenVPN
@@ -614,6 +620,16 @@ func (s *OpenVpnService) writeClientConfigDir(inbound *model.Inbound, settings *
 		if err := ValidateVpnUsername(client.ID); err != nil {
 			logger.Warningf("openvpn inbound %d: refusing to write a block file for %q: %v",
 				inbound.Id, client.Email, err)
+			continue
+		}
+		// K<=1 has exactly one address per account. Pin it in the client-config-dir
+		// so OpenVPN hands the account the deterministic IP with no connect hook
+		// or dynamic lease needed.
+		if k <= 1 {
+			ccdPath := fmt.Sprintf("%s/%s", ccdDir, client.ID)
+			if err := s.writeFile(ccdPath, fmt.Sprintf("ifconfig-push %s %s\n", ips[0], mask)); err != nil {
+				return err
+			}
 			continue
 		}
 		// "<serverBlockMask> <ip1> <ip2> ...": the hook leases a free IP from the list
