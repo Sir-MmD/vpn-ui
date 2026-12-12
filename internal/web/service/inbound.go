@@ -2107,6 +2107,35 @@ func validateUpdatedInboundClients(protocol model.Protocol, clients, existing []
 	return validateTuicClientEmails(protocol, clients)
 }
 
+// preserveSettingsClients keeps the stored inline accounts when an edit
+// payload omits the "clients" key. The inbound form deliberately leaves
+// settings.clients out on some edits (for example when only DNS/MTU changed,
+// or when the Protocol tab was not mounted), and for the credential protocols
+// those entries are the only copy of the usernames/passwords. A payload that
+// explicitly sends "clients": [] still clears them.
+func preserveSettingsClients(newSettings, oldSettings string) string {
+	if strings.TrimSpace(newSettings) == "" || strings.TrimSpace(oldSettings) == "" {
+		return newSettings
+	}
+	var newMap, oldMap map[string]json.RawMessage
+	if json.Unmarshal([]byte(newSettings), &newMap) != nil || json.Unmarshal([]byte(oldSettings), &oldMap) != nil {
+		return newSettings
+	}
+	if _, present := newMap["clients"]; present {
+		return newSettings
+	}
+	clients, present := oldMap["clients"]
+	if !present {
+		return newSettings
+	}
+	newMap["clients"] = clients
+	merged, err := json.Marshal(newMap)
+	if err != nil {
+		return newSettings
+	}
+	return string(merged)
+}
+
 func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, bool, error) {
 	defer InvalidateSubData()
 	if err := validateCustomProtocolSettings(inbound); err != nil {
@@ -2144,6 +2173,7 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	if err != nil {
 		return inbound, false, err
 	}
+	inbound.Settings = preserveSettingsClients(inbound.Settings, oldInbound.Settings)
 	// Restore the stored NodeID before any host-scoped check so a node inbound
 	// stays scoped to its own node (the payload's nodeId is unreliable, often absent).
 	inbound.NodeID = oldInbound.NodeID
