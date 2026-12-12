@@ -93,6 +93,9 @@ func TestRenderL2tpNft(t *testing.T) {
 	if !strings.Contains(script, "add table inet vpnl2tp") {
 		t.Fatal("missing table")
 	}
+	if !strings.Contains(script, "fib daddr type local accept") {
+		t.Fatalf("missing local-destination bypass:\n%s", script)
+	}
 	if strings.Index(script, "10.0.1.0/24") > strings.Index(script, "10.0.2.0/24") {
 		t.Fatalf("rules not sorted:\n%s", script)
 	}

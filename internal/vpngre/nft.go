@@ -62,6 +62,7 @@ func renderGreNft(plans []greNftPlan) string {
 	b.WriteString("add table inet vpngre\n")
 	b.WriteString("flush table inet vpngre\n")
 	b.WriteString("add chain inet vpngre prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
+	b.WriteString("add rule inet vpngre prerouting fib daddr type local accept\n")
 
 	// Blocked accounts are emitted before any tproxy rule so a disabled or
 	// over-quota account cannot fall through to an allowed catch-all.

@@ -58,6 +58,7 @@ func renderPptpNft(plans []pptpNftPlan) string {
 	b.WriteString("add table inet vpnpptp\n")
 	b.WriteString("flush table inet vpnpptp\n")
 	b.WriteString("add chain inet vpnpptp prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
+	b.WriteString("add rule inet vpnpptp prerouting fib daddr type local accept\n")
 	for _, plan := range plans {
 		fmt.Fprintf(&b,
 			"add rule inet vpnpptp prerouting ip saddr %s meta l4proto { tcp, udp } tproxy ip to :%d meta mark set 1 accept\n",

@@ -75,6 +75,7 @@ func renderOpenVpnNft(plans []ovpnNftPlan) string {
 	b.WriteString("add table inet vpnopenvpn\n")
 	b.WriteString("flush table inet vpnopenvpn\n")
 	b.WriteString("add chain inet vpnopenvpn prerouting { type filter hook prerouting priority mangle; policy accept; }\n")
+	b.WriteString("add rule inet vpnopenvpn prerouting fib daddr type local accept\n")
 	for _, plan := range plans {
 		fmt.Fprintf(&b,
 			"add rule inet vpnopenvpn prerouting iifname %q ip saddr %s meta l4proto { tcp, udp } tproxy ip to :%d meta mark set 1 accept\n",
