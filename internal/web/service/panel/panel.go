@@ -41,9 +41,14 @@ type PanelUpdateInfo struct {
 }
 
 const (
-	panelUpdaterURL      = "https://raw.githubusercontent.com/MHSanaei/3x-ui/main/update.sh"
-	maxPanelUpdaterBytes = 2 << 20
-	maxPanelReleaseBytes = 2 << 20
+	// The update channel defaults to upstream 3x-ui. A fork install sets
+	// XUI_UPDATE_REPO/XUI_UPDATE_REF in the panel environment so its own
+	// releases (and its own update.sh, which carries the fork's install logic)
+	// are used instead of silently replacing the fork with upstream.
+	defaultPanelUpdateRepo = "MHSanaei/3x-ui"
+	defaultPanelUpdateRef  = "main"
+	maxPanelUpdaterBytes   = 2 << 20
+	maxPanelReleaseBytes   = 2 << 20
 	// devReleaseTag is the fixed-tag rolling pre-release the CI force-moves to the
 	// newest main commit; the dev update channel installs from it.
 	devReleaseTag = "dev-latest"
@@ -52,6 +57,39 @@ const (
 	updateStateSuccess = "success"
 	updateStateFailed  = "failed"
 )
+
+// panelUpdateRepo is the GitHub owner/repo the self-updater follows. An empty
+// or unset environment keeps the historical upstream channel.
+func panelUpdateRepo() string {
+	if repo := strings.TrimSpace(os.Getenv("XUI_UPDATE_REPO")); repo != "" {
+		return repo
+	}
+	if repo := strings.TrimSpace(os.Getenv("XUI_REPO")); repo != "" {
+		return repo
+	}
+	return defaultPanelUpdateRepo
+}
+
+// panelUpdateRef is the git ref the updater script is downloaded from. Release
+// assets still resolve through the repository's releases API.
+func panelUpdateRef() string {
+	if ref := strings.TrimSpace(os.Getenv("XUI_UPDATE_REF")); ref != "" {
+		return ref
+	}
+	return defaultPanelUpdateRef
+}
+
+func panelUpdaterURL() string {
+	return "https://raw.githubusercontent.com/" + panelUpdateRepo() + "/" + panelUpdateRef() + "/update.sh"
+}
+
+func panelReleaseAPIURL(tag string) string {
+	base := "https://api.github.com/repos/" + panelUpdateRepo() + "/releases/"
+	if tag == "" {
+		return base + "latest"
+	}
+	return base + "tags/" + tag
+}
 
 // PanelUpdateStatus reports the outcome of the most recently launched panel
 // self-update. RunID lets the caller confirm this status belongs to the
@@ -250,6 +288,9 @@ func (s *PanelService) startUpdate(useDev bool) (int64, error) {
 	updateScript := fmt.Sprintf("set -e; trap 'rm -f %s' EXIT; %s %s", shellQuote(scriptPath), shellQuote(bash), shellQuote(scriptPath))
 	runIDEnv := "XUI_UPDATE_RUN_ID=" + strconv.FormatInt(runID, 10)
 	statusFileEnv := "XUI_UPDATE_STATUS_FILE=" + statusFile
+	// update.sh defaults XUI_REPO to upstream too. Pass the same channel the
+	// panel checked so a fork's updater cannot fall back to upstream releases.
+	repoEnv := "XUI_REPO=" + panelUpdateRepo()
 	// update.sh sends its curl downloads through the panel egress bridge. With socks5h the
 	// proxy resolves GitHub's hostnames, since this server's own DNS may be filtered.
 	egressEnv := "XUI_UPDATE_PROXY=" + strings.Replace((&service.SettingService{}).PanelEgressProxyURL(), "socks5://", "socks5h://", 1)
@@ -264,6 +305,7 @@ func (s *PanelService) startUpdate(useDev bool) (int64, error) {
 			"--setenv", "XUI_UPDATE_TAG=" + updateTag,
 			"--setenv", runIDEnv,
 			"--setenv", statusFileEnv,
+			"--setenv", repoEnv,
 			"--setenv", egressEnv,
 		}
 		for _, kv := range proxyEnv {
@@ -294,6 +336,7 @@ func (s *PanelService) startUpdate(useDev bool) (int64, error) {
 		"XUI_UPDATE_TAG="+updateTag,
 		runIDEnv,
 		statusFileEnv,
+		repoEnv,
 		egressEnv,
 	)
 	setDetachedProcess(cmd)
@@ -380,7 +423,7 @@ func releaseUpdateSlot() {
 
 func downloadPanelUpdater() (string, error) {
 	client := (&service.SettingService{}).NewProxiedHTTPClient(15 * time.Second)
-	req, reqErr := http.NewRequestWithContext(context.Background(), http.MethodGet, panelUpdaterURL, nil)
+	req, reqErr := http.NewRequestWithContext(context.Background(), http.MethodGet, panelUpdaterURL(), nil)
 	if reqErr != nil {
 		return "", fmt.Errorf("download panel updater: %w", reqErr)
 	}
@@ -437,10 +480,7 @@ func fetchLatestPanelVersion() (string, error) {
 // fetchPanelRelease fetches a release from GitHub. An empty tag resolves the
 // latest stable release; a non-empty tag (e.g. dev-latest) resolves that tag.
 func fetchPanelRelease(tag string) (*service.Release, error) {
-	url := "https://api.github.com/repos/MHSanaei/3x-ui/releases/latest"
-	if tag != "" {
-		url = "https://api.github.com/repos/MHSanaei/3x-ui/releases/tags/" + tag
-	}
+	url := panelReleaseAPIURL(tag)
 	client := (&service.SettingService{}).NewProxiedHTTPClient(10 * time.Second)
 	req, reqErr := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
 	if reqErr != nil {
